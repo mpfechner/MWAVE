@@ -58,8 +58,8 @@ public:
     void setValue(int i, float v);
 
     std::atomic<int> panicRequest{0};
-    std::atomic<float> uiScale{0.5f}, uiScaleCompact{0.5f};   /* the window's size (the long top's, the two rows'), saved with the project */
-    std::atomic<int> uiLayout{0};              /* 0: the long top, 1: two rows */
+    std::atomic<float> uiScale{0.5f}, uiScaleCompact{0.5f};   /* the window's size (the long top's, compact's), saved with the project */
+    std::atomic<int> uiLayout{1};              /* 0: the long top, 1: compact (three rows) */
     std::atomic<int> uiPalette{0};             /* the fader palette folded out */
     std::atomic<int> uiFinish{0};              /* the panel: 0 light (brushed aluminium), 1 dark (graphite) */
     std::atomic<int> uiLcd{0};                 /* the display: 0 yellow-green, 1 blue */

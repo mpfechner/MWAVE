@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MPL-2.0
  * Copyright (C) 2026 swtdr34mz (OASE) */
-/* The panel: the long top (4000 x 960 units) - or, in two rows, the top band's right part under its left, then the
- * LFOs, SOURCES and EFFECTS, then the envelopes (2200 x 1875). The metal, the fields printed into it, the print, the
+/* The panel: the long top (4000 x 960 units) - or, compact, in three rows: the top band up to FILTER 1, then the
+ * LFOs, SOURCES, EFFECTS and FILTER 2, then the envelopes and OUTPUT (2690 x 1425). The metal, the fields printed into it, the print, the
  * knobs' scales, the faders' slots, the LCD's window and the ribbon's channel are one picture (made again only when the
  * window grows or the finish changes; under a section zoom the section is made again on its own, sharp); the knobs,
  * faders, keys, LEDs and the LCD are drawn as they change. */
@@ -23,8 +23,9 @@ constexpr float KB = 112.0f, KM = 60.0f, KS = 46.0f, KD = 52.0f;   /* the knobs:
 constexpr float Y0 = 30.0f, Y1 = 930.0f;
 constexpr float X_BRAND = 30, X_OSC1 = 425, X_OSC2 = 930, X_DISP = 1435, X_F1 = 2210, X_F2 = 2655, X_OUT = 3100;
 constexpr float X_LFO = 30, X_SRC = 845, X_ENV = 1410, X_FX = 3015;
-/* two rows: the top band's right part under its left, then the LFOs, SOURCES and EFFECTS, then the envelopes */
-const juce::Point<float> ROW2_TOP(30.0f - X_F1, 460.0f), ROW3(0.0f, 460.0f), ROW3_FX(1410.0f - X_FX, 460.0f), ROW4(30.0f - X_ENV, 915.0f);
+/* compact (three rows): row 1 the top band up to FILTER 1; row 2 the LFOs, SOURCES, EFFECTS and FILTER 2 under FILTER 1;
+   row 3 the envelopes and OUTPUT */
+const juce::Point<float> C_F2(X_F1 - X_F2, 460.0f), C_FX(1410.0f - X_FX, 0.0f), C_ENV(30.0f - X_ENV, 460.0f), C_OUT(1635.0f - X_OUT, 920.0f);
 juce::Image *coatImg[2][2] = { { nullptr, nullptr }, { nullptr, nullptr } };   /* [compact][finish] */
 float coatScale[2][2] = { { 0, 0 }, { 0, 0 } };
 const Colour FIELD_LIGHT(0xffa8573c), FIELD_DARK(0xff9a6a3e), SLAB_LIGHT(0xff27282c), SLAB_DARK(0xff111214);   /* (terracotta; ochre on graphite) */
@@ -256,7 +257,7 @@ void PanelView::build()
     {
         const float x = X_BRAND;
         brandR = { { x + 10, T0 + 6, 360, 130 }, { x + 10, T0 + 6, 360, 130 } };
-        const char *nm[5] = { "phone", "faders", "2 rows", "graphite", "blue lcd" };
+        const char *nm[5] = { "phone", "faders", "compact", "graphite", "blue lcd" };
         for (int k = 0; k < 5; k++) {
             float bx = x + 40 + 70.0f * (float)k, by = T0 + 190;
             Button *b;
@@ -325,9 +326,9 @@ void PanelView::build()
         st->red = true; st->ledAt = {};
     }
 
-    /* ================================================================ FILTER 1, FILTER 2: side by side (two rows: the second row) */
-    off = ROW2_TOP;
+    /* ================================================================ FILTER 1, FILTER 2: side by side (compact: FILTER 2 under FILTER 1) */
     for (int f = 0; f < 2; f++) {
+        off = f ? C_F2 : juce::Point<float>();
         const float x = f ? X_F2 : X_F1, w = 430, y = T0;
         field({ x, y, w, T1 - T0 }, 20.0f);
         title(x + 24, y + 48, f ? "FILTER 2  24 dB" : "FILTER 1  12 dB", 1, x + w - 24, { x, y, w, T1 - T0 });
@@ -345,6 +346,7 @@ void PanelView::build()
     }
 
     /* ================================================================ OUTPUT: the filters' outputs, the voice */
+    off = C_OUT;
     {
         const float x = X_OUT, w = 880, y = T0;
         field({ x, y, w, T1 - T0 }, 20.0f);
@@ -362,8 +364,8 @@ void PanelView::build()
         knob(fixed(P_LEVEL), "level", x + 380, y + 355, 80, false, 1, -8.0f);
     }
 
-    /* ================================================================ bottom band: LFOs (two rows: the third row) */
-    off = ROW3;
+    /* ================================================================ bottom band: LFOs (compact: the second row) */
+    off = {};
     {
         const float x = X_LFO, w = 800, y = B0;
         field({ x, y, w, B1 - B0 }, 20.0f);
@@ -399,8 +401,8 @@ void PanelView::build()
         knob(fixed(P_FEEDBACK), "feedback", x + 290, y + 330, KM, false, 1, -4.0f);
     }
 
-    /* ================================================================ EFFECTS, the ribbon, the keyboard, the clock (two rows: beside SOURCES) */
-    off = ROW3_FX;
+    /* ================================================================ EFFECTS, the ribbon, the keyboard, the clock (compact: beside SOURCES) */
+    off = C_FX;
     {
         const float x = X_FX, w = 785, y = B0;
         field({ x, y, w, B1 - B0 }, 20.0f);
@@ -438,11 +440,11 @@ void PanelView::build()
         button("view", x + 755, y + 262, "view", [&S] { S.openPage(PG_ARP); }, isPage(PG_ARP), 1, 0)->ledAt = { 0, -27 };
         withParam(button("hold", x + 690, y + 362, "hold", toggle(P_ARP_HOLD), onoff(P_ARP_HOLD), 1, 0), P_ARP_HOLD)->ledAt = { 0, -27 };
         withParam(button("sync", x + 755, y + 362, "host", toggle(P_ARP_SYNC), onoff(P_ARP_SYNC), 1, 0), P_ARP_SYNC)->ledAt = { 0, -27 };
-        plaque = { { 3890, 890 }, { 2050, 1810 } };
+        plaque = { { 3890, 890 }, { 2595, 1385 } };
     }
 
-    /* ================================================================ ENV 1, 2, 3: fader banks (two rows: the fourth row) */
-    off = ROW4;
+    /* ================================================================ ENV 1, 2, 3: fader banks (compact: the third row, OUTPUT beside them) */
+    off = C_ENV;
     {
         const float x0 = X_ENV, y = B0, bw = 520;
         const char *nm[3] = { "ENV 1  PITCH", "ENV 2  FILTER", "ENV 3  AMP" };
@@ -473,7 +475,8 @@ juce::Image PanelView::makeCoat(bool k, int fin, float s, const std::atomic<bool
     std::vector<dr_art::Print> prints;
     auto pr = [&](float x, float y, float sz, float a, juce::uint32 sd) {
         juce::Point<float> p(x, y);
-        if (k) p += y < 480.0f ? (x >= X_F1 - 10.0f ? ROW2_TOP : juce::Point<float>()) : x >= X_ENV - 10.0f && x < X_FX - 5.0f ? ROW4 : x >= X_FX - 5.0f ? ROW3_FX : ROW3;
+        if (k) p += y < 480.0f ? (x >= X_OUT - 10.0f ? C_OUT : x >= X_F2 - 10.0f ? C_F2 : juce::Point<float>())
+                                : x >= X_ENV - 10.0f && x < X_FX - 5.0f ? C_ENV : x >= X_FX - 5.0f ? C_FX : juce::Point<float>();
         prints.push_back({ p, sz, a, sd });
     };
     pr(2205, 300, 8.5f, 0.4f, 11); pr(1418, 700, 8.0f, -0.3f, 12); pr(200, 250, 8.0f, 1.2f, 13);

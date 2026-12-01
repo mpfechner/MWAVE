@@ -110,8 +110,8 @@ float DrProcessor::lastScale(bool compact)
 }
 int DrProcessor::lastLayout()
 {
-    if (auto xml = juce::XmlDocument::parse(settingsFile())) return juce::jlimit(0, 1, xml->getIntAttribute("uiLayout", 0));
-    return 0;   /* (the long top first, as the instrument looks) */
+    if (auto xml = juce::XmlDocument::parse(settingsFile())) return juce::jlimit(0, 1, xml->getIntAttribute("uiLayout", 1));
+    return 1;   /* (compact first: it fits a 1920 x 1080 screen; the long top is for wide screens) */
 }
 int DrProcessor::lastLook(const char *what, int def)
 {

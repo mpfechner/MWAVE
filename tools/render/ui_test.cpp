@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MPL-2.0
  * Copyright (C) 2026 swtdr34mz (OASE) */
-/* The panel's workings without a DAW: the window's size kept (closed and opened again, with the project); two rows
+/* The panel's workings without a DAW: the window's size kept (closed and opened again, with the project); compact
  * and back, each its own size; the section zoom; FADERS; the finish and the display kept; the display's pages and the
  * soft knobs; COMPARE; a new program keeps the instrument's settings; nothing printed on the panel runs into a knob, a
  * key or other print (both views).        dr_ui_test                                                                */
@@ -49,8 +49,8 @@ int main()
         auto &sh = ed.getShell();
         overlaps(sh.panel, "the long top");
         sh.setLayout(true);
-        check(sh.layoutW() == (int)dr_ui::PanelView::WC && std::abs((float)ed.getWidth() / ed.getHeight() - dr_ui::PanelView::WC / dr_ui::PanelView::HC) < 0.02f, "two rows: the window's shape");
-        overlaps(sh.panel, "two rows");
+        check(sh.layoutW() == (int)dr_ui::PanelView::WC && std::abs((float)ed.getWidth() / ed.getHeight() - dr_ui::PanelView::WC / dr_ui::PanelView::HC) < 0.02f, "compact: the window's shape");
+        overlaps(sh.panel, "compact");
         sh.setLayout(false);
         check(std::abs(ed.getWidth() - W * 3 / 10) <= 2, "back to the long top: its own size again");
         auto secs = sh.panel.zoomSections();

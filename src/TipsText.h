@@ -15,7 +15,7 @@ static const swtd::TipText kTips[] = {
     { "PHONE", u8"Phone remote: scan the QR code with a phone on the same Wi-Fi." },
     { "FADERS", u8"The fader page: every parameter at once, no pages." },
     { "VIEW", u8"Shows this section's page on the display; the soft knobs set it." },
-    { "2 ROWS", u8"Two rows instead of the long top: for smaller screens." },
+    { "COMPACT", u8"Three rows instead of the long top: fits a 1920 x 1080 screen." },
     { "DARK", u8"The panel's finish: champagne aluminium or graphite." },
     { "BLUE LCD", u8"The display: yellow-green or blue." },
     { "TEMPO", u8"The clock for the arpeggiator and the synced LFOs and delay (the host's when HOST is on)." },

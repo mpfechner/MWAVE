@@ -15,5 +15,5 @@ Three LFOs and a sample & hold, an eight-slot modulation matrix, the ribbon.
 POLY, MONO and UNISON (2 to 16 voices a key), portamento, the arpeggiator, up to 32 voices, MPE.
 Analog distortion, phaser, chorus / flanger, delay and reverb.
 The graphic display with eight soft knobs, in yellow-green or blue.
-The panel in champagne brushed aluminium or graphite, as the long top or in two rows; the fader page with every parameter.
+The panel in champagne brushed aluminium or graphite, as the long top or compact (three rows, fits 1920 x 1080); the fader page with every parameter.
 Ten factory programs of our own, your own programs, phone remote, tooltips and the ? manual.

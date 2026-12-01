@@ -7,7 +7,7 @@
  * terracotta (or ochre) fields printed into champagne (or graphite) metal, headings with a line after them.
  *
  * Two finishes (FINISH: LIGHT brushed aluminium, DARK graphite), two displays (LCD: yellow-green or blue), two
- * shapes (VIEW: the long top, or two rows for smaller screens) - each kept with the project and as the start for new
+ * shapes (VIEW: the long top, or compact in three rows for 1920 x 1080) - each kept with the project and as the start for new
  * instances. FADERS swaps the panel for the fader page (every parameter at once, as on JD-NEIN and SCHULTZ). A section's
  * name: click it (a magnifier shows under the mouse), it comes up as large as the window allows; X, ESC or a click
  * beside it: back.
@@ -160,7 +160,7 @@ private:
     void at(const juce::MouseEvent &);
 };
 
-/* the panel: every part placed twice - where it stands on the long top, where it stands in two rows */
+/* the panel: every part placed twice - where it stands on the long top, where it stands in the compact view */
 class PanelView : public juce::Component
 {
 public:
@@ -184,7 +184,7 @@ public:
     std::vector<Button *> buttons;
     std::vector<Knob *> softKnobs;
     szoom::Sharp sharp;
-    static constexpr float W = 4000.0f, H = 960.0f, WC = 2200.0f, HC = 1875.0f;
+    static constexpr float W = 4000.0f, H = 960.0f, WC = 2690.0f, HC = 1425.0f;
     bool lightsStill = false;
 private:
     Shell &shell;

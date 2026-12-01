@@ -606,7 +606,7 @@ DrEditor::DrEditor(DrProcessor &p) : AudioProcessorEditor(&p), proc(p), shell(p)
     });
 }
 
-/* the window's shape for the layout (the long top, or two rows), at the scale kept for it */
+/* the window's shape for the layout (the long top, or compact), at the scale kept for it */
 void DrEditor::fitLayout()
 {
     const bool compact = proc.uiLayout.load() == 1;
