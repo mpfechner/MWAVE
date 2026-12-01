@@ -3,6 +3,9 @@
 # The zips are under the run's "Artifacts"; a tag v* (or a release published on GitHub) also puts them in its release.
 # Mac runners are scarce (a few at a time for the whole account): the Mac builds only on a release (tag, release,
 # manual run) and on a pull request labelled 'mac' (set right before the merge) - not on every push.
+# When GitHub has no Apple Silicon Mac free for a release (the job is cancelled unrun), the mac-fallback job starts
+# this workflow again for the Mac alone on an Intel Mac (macos-15-intel; still a Universal build) and puts it in the
+# same release.
 name: build
 on:
   push:
@@ -11,6 +14,17 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, labeled]
   workflow_dispatch:
+    inputs:
+      mac_runner:
+        description: the Mac to build on
+        default: macos-15
+      only_mac:
+        description: build the Mac alone (the fallback)
+        type: boolean
+        default: false
+      release_tag:
+        description: put the downloads into this release (e.g. v0.1.0)
+        default: ''
   release:
     types: [published]
 
@@ -24,12 +38,34 @@ env:
 
 # a pull request's older runs stop when a newer one starts
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}${{ inputs.only_mac && '-mac' || '' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # what to build: Windows and Linux always; the Mac on a release, a manual run or a PR labelled 'mac'
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+      mac: ${{ steps.m.outputs.mac }}
+    steps:
+      - id: m
+        shell: bash
+        env:
+          MAC_RUNNER: ${{ inputs.mac_runner || 'macos-15' }}
+          ONLY_MAC: ${{ inputs.only_mac && 'true' || 'false' }}
+          WANT_MAC: ${{ (github.event_name == 'release' || github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/') || contains(github.event.pull_request.labels.*.name, 'mac')) && 'true' || 'false' }}
+        run: |
+          win='{"os":"windows-latest","name":"Windows"}'; lin='{"os":"ubuntu-22.04","name":"Linux"}'
+          mac="{\"os\":\"$MAC_RUNNER\",\"name\":\"macOS\"}"
+          if [ "$ONLY_MAC" = true ]; then m="[$mac]"
+          elif [ "$WANT_MAC" = true ]; then m="[$win,$mac,$lin]"
+          else m="[$win,$lin]"; fi
+          echo "matrix=$m" >> "$GITHUB_OUTPUT"; echo "mac=$WANT_MAC" >> "$GITHUB_OUTPUT"; echo "$m"
+
   # the engine's tests (tests/demo.c): every factory program, the voice modes, the arpeggiator, the CPU; demo sounds as WAVs
   tests:
+    if: ${{ !inputs.only_mac }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -45,6 +81,7 @@ jobs:
 
   # the panel as pictures (tools/render): the look, checked without a DAW
   panel:
+    if: ${{ !inputs.only_mac }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -70,10 +107,11 @@ jobs:
           path: shots/*.png
 
   build:
+    needs: plan
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON((github.event_name == 'release' || github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/') || contains(github.event.pull_request.labels.*.name, 'mac')) && '[{"os":"windows-latest","name":"Windows"},{"os":"macos-15","name":"macOS"},{"os":"ubuntu-22.04","name":"Linux"}]' || '[{"os":"windows-latest","name":"Windows"},{"os":"ubuntu-22.04","name":"Linux"}]') }}
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     steps:
@@ -172,10 +210,31 @@ jobs:
             OASE-*.pkg
 
       - name: release
-        if: startsWith(github.ref, 'refs/tags/v') && (github.event_name == 'release' || github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        if: (startsWith(github.ref, 'refs/tags/v') && (github.event_name == 'release' || github.event_name == 'push' || github.event_name == 'workflow_dispatch')) || inputs.release_tag != ''
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ inputs.release_tag || github.ref_name }}
           files: |
             OASE-*.zip
             OASE-*.tar.gz
             OASE-*.pkg
+
+  # a release whose Mac build never got a Mac (GitHub's Apple Silicon Macs all busy): the Mac again, on an Intel Mac
+  mac-fallback:
+    needs: [plan, build]
+    if: ${{ always() && needs.plan.outputs.mac == 'true' && !inputs.only_mac && (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'release' || inputs.release_tag != '') }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.release_tag || github.ref_name }}
+        run: |
+          r=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=50" --jq '[.jobs[] | select(.name | test("macOS")) | .conclusion] | first // ""')
+          echo "the Mac build: ${r:-none}"
+          [ "$r" = success ] && exit 0
+          gh workflow run build.yml -R "$GITHUB_REPOSITORY" --ref main -f mac_runner=macos-15-intel -f only_mac=true -f release_tag="$TAG"
+          echo "the Mac again on macos-15-intel, into $TAG"
