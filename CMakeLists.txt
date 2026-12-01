@@ -1,6 +1,6 @@
 # DROMEDAR - the plugin (VST3; AU on the Mac; LV2 on Linux) and the standalone app, with JUCE 8.
 #   cmake -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build --config Release
-# JUCE comes from GitHub (or -DSN_JUCE_DIR=/path/to/JUCE).
+# JUCE comes from GitHub (or -DDR_JUCE_DIR=/path/to/JUCE).
 cmake_minimum_required(VERSION 3.22)
 
 if(APPLE)

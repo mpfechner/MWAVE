@@ -1,4 +1,4 @@
-# Builds DROMEDAR for Windows (VST3), the Mac (VST3, AU, Standalone; Apple Silicon and Intel) and Linux (VST3, LV2,
+# Builds DROMEDAR for Windows (VST3), the Mac (VST3, AU, Standalone; Universal) and Linux (VST3, LV2,
 # Standalone) on every push, checks it with pluginval, runs the engine's tests and renders the panel.
 # The zips are under the run's "Artifacts"; a tag v* (or a release published on GitHub) also puts them in its release.
 # Mac runners are scarce (a few at a time for the whole account): the Mac builds only on a release (tag, release,
@@ -36,7 +36,7 @@ jobs:
       - name: build and run
         run: |
           cd tests && mkdir -p out
-          cc -O2 -Wall -o demo demo.c ../dsp/sn.c ../dsp/params.c ../dsp/presets.c ../dsp/fx.c -lm
+          cc -O2 -Wall -o demo demo.c ../dsp/dr.c ../dsp/params.c ../dsp/presets.c ../dsp/fx.c -lm
           ./demo
       - uses: actions/upload-artifact@v4
         with:
@@ -56,12 +56,13 @@ jobs:
           cmake --build build-render
           mkdir -p shots
           r=build-render/dr_render_artefacts/Release/dr_render
-          $r shots/panel.png 1 1.0 rack
-          $r shots/panel-2x.png 1 2.0 rack
-          $r shots/panel-4x3.png 1 1.0 43
-          $r shots/panel-faders.png 1 1.0 43+faders
-          $r shots/zoom-oscillators.png 1 1.0 43 Oscillators
-          # the window's size kept; the buttons, the menus, COMPARE, COPY, the keypad
+          $r shots/panel.png 1 0.5 wide
+          FINISH=dark LCD=blue $r shots/panel-dark.png 1 0.5 wide
+          $r shots/panel-2x.png 1 1.0 wide
+          $r shots/panel-2rows.png 1 0.6 43
+          $r shots/panel-faders.png 1 0.6 43+faders
+          $r shots/zoom-osc1.png 1 0.5 wide "OSC 1"
+          # the window's size kept; the keys, the pages, COMPARE; nothing on the panel in another's way
           xvfb-run -a build-render/dr_ui_test_artefacts/Release/dr_ui_test || build-render/dr_ui_test_artefacts/Release/dr_ui_test
       - uses: actions/upload-artifact@v4
         with:
@@ -72,7 +73,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON((github.event_name == 'release' || github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/') || contains(github.event.pull_request.labels.*.name, 'mac')) && '[{"os":"windows-latest","name":"Windows"},{"os":"macos-15-intel","name":"macOS"},{"os":"ubuntu-22.04","name":"Linux"}]' || '[{"os":"windows-latest","name":"Windows"},{"os":"ubuntu-22.04","name":"Linux"}]') }}
+        include: ${{ fromJSON((github.event_name == 'release' || github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/') || contains(github.event.pull_request.labels.*.name, 'mac')) && '[{"os":"windows-latest","name":"Windows"},{"os":"macos-15","name":"macOS"},{"os":"ubuntu-22.04","name":"Linux"}]' || '[{"os":"windows-latest","name":"Windows"},{"os":"ubuntu-22.04","name":"Linux"}]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     steps:
@@ -115,11 +116,12 @@ jobs:
         shell: pwsh
         run: |
           $a = "build/Dromedar_artefacts/Release"
-          $o = "DROMEDAR-Windows"
+          $v = (Get-Content VERSION -Raw).Trim()
+          $o = "DROMEDAR-$v-Windows"
           New-Item -ItemType Directory -Force $o | Out-Null
           Copy-Item -Recurse "$a/VST3/DROMEDAR.vst3" $o/
           Copy-Item README.md $o/
-          Compress-Archive -Path $o -DestinationPath DROMEDAR-Windows.zip
+          Compress-Archive -Path $o -DestinationPath "$o.zip"
 
       - name: auval (macOS)
         if: runner.os == 'macOS'
@@ -129,14 +131,14 @@ jobs:
           mkdir -p ~/Library/Audio/Plug-Ins/Components
           cp -R "build/Dromedar_artefacts/Release/AU/DROMEDAR.component" ~/Library/Audio/Plug-Ins/Components/
           killall -9 AudioComponentRegistrar || true
-          auval -v aumu Slov Swtd
+          auval -v aumu Drmd Swtd
 
       - name: package (macOS)
         if: runner.os == 'macOS'
         shell: bash
         run: |
           a="build/Dromedar_artefacts/Release"
-          o=DROMEDAR-macOS
+          o=DROMEDAR-$(tr -d ' \r\n' < VERSION)-macOS
           mkdir -p $o
           cp -R "$a/VST3/DROMEDAR.vst3" "$a/AU/DROMEDAR.component" "$a/Standalone/DROMEDAR.app" $o/
           for b in $o/*.vst3 $o/*.component $o/*.app; do codesign --force --deep -s - "$b"; done
@@ -151,7 +153,7 @@ jobs:
         shell: bash
         run: |
           a="build/Dromedar_artefacts/Release"
-          o=DROMEDAR-Linux
+          o=DROMEDAR-$(tr -d ' \r\n' < VERSION)-Linux
           mkdir -p $o
           cp -R "$a/VST3/DROMEDAR.vst3" "$a/LV2/DROMEDAR.lv2" "$a/Standalone/DROMEDAR" $o/
           cp README.md $o/

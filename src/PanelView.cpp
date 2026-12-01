@@ -302,11 +302,11 @@ void PanelView::build()
             const char *wn[4] = { "sqr", "saw", "tri", "sine" };
             for (int k = 0; k < 4; k++)
                 withParam(button(wn[k], x + 50, y0 + 115 + 72.0f * (float)k, wn[k], toggle(base + k), onoff(base + k), 1, 1), base + k)->ledAt = { 27, 0 };
-            knob(fixed(base + 7), "semitone", x + 300, y0 + 215, KB, true, 1);
+            knob(fixed(base + 6), "semitone", x + 300, y0 + 215, KB, true, 1);
             knob(fixed(base + 4), "pulse width", x + 215, y0 + 92, KS, false, 1, -4.0f);
             knob(fixed(base + 5), "pwm", x + 172, y0 + 245, KS, false, 1, -4.0f);
-            knob(fixed(base + 8), "cents", x + 205, y0 + 352, KM, true, 1);
-            knob(fixed(base + 9), "fine", x + 400, y0 + 352, KM, true, 1);
+            knob(fixed(base + 7), "cents", x + 205, y0 + 352, KM, true, 1);
+            knob(fixed(base + 8), "fine", x + 400, y0 + 352, KM, true, 1);
             if (o == 0) knob(fixed(P_O1_FM), "osc 2 fm", x + 400, y0 + 92, KS, false, 1, -4.0f);
             else {
                 knob(fixed(P_O2_ENV1), "env 1 amount", x + 400, y0 + 92, KS, true, 1, -4.0f);

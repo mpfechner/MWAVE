@@ -1,4 +1,4 @@
-# The panel as a picture, headless (Linux):  cmake -S tools/render -B build-render -DSN_JUCE_DIR=/path/to/JUCE
+# The panel as a picture, headless (Linux):  cmake -S tools/render -B build-render -DDR_JUCE_DIR=/path/to/JUCE
 cmake_minimum_required(VERSION 3.22)
 project(DrRender VERSION 1.0.0 LANGUAGES C CXX)
 set(CMAKE_C_STANDARD 11)

@@ -40,6 +40,20 @@ int main(int argc, char **argv)
         juce::FileOutputStream os(f);
         juce::PNGImageFormat png;
         if (!png.writeImageToStream(img, os)) { std::cerr << "could not write " << out << "\n"; return 1; }
+        /* (for the manual's tools: SECTIONS=<file> writes each section's area and name tab, in the picture's pixels) */
+        auto sj = juce::SystemStats::getEnvironmentVariable("SECTIONS", "");
+        if (sj.isNotEmpty()) {
+            juce::String js = "{\"w\":" + juce::String(img.getWidth()) + ",\"h\":" + juce::String(img.getHeight()) + ",\"sections\":[";
+            int n = 0;
+            for (auto &s : shell.panel.zoomSections()) {
+                auto a = s.area * scale, t = s.tab * scale;
+                js << (n++ ? "," : "") << "{\"area\":[" << a.getX() << "," << a.getY() << "," << a.getWidth() << "," << a.getHeight()
+                   << "],\"tab\":[" << t.getX() << "," << t.getY() << "," << t.getWidth() << "," << t.getHeight() << "]}";
+            }
+            js << "]}";
+            juce::File(sj).replaceWithText(js);
+            for (int i = 0; i < (int)shell.panel.zoomSections().size(); i++) std::cout << i << " " << shell.panel.sectionArea("").isEmpty() << "\n";
+        }
         std::cout << "wrote " << out << " (" << img.getWidth() << " x " << img.getHeight() << ")\n";
     }
     return 0;

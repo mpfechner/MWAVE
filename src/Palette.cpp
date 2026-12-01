@@ -171,7 +171,7 @@ void Palette::layout(float width, float height)
     for (int o = 0; o < 2; o++) {
         const int b = o ? P_O2_SQR : P_O1_SQR;
         secs.push_back({ o ? "OSC 2" : "OSC 1", { L(b, "sqr", OFFON), L(b + 1, "saw", OFFON), L(b + 2, "tri", OFFON), L(b + 3, "sine", OFFON),
-                         Sl(b + 7, "semitone"), F(b + 8, "cents"), F(b + 9, "fine"), F(b + 4, "width"), F(b + 5, "pwm"),
+                         Sl(b + 6, "semitone"), F(b + 7, "cents"), F(b + 8, "fine"), F(b + 4, "width"), F(b + 5, "pwm"),
                          o ? F(P_O2_ENV1, "env 1") : F(P_O1_FM, "fm") } });
     }
     secs.push_back({ "SYNC / ENV 1", { L(P_SYNC, "sync", { "off", "hard", "soft" }), L(P_ENV1_DEST, "env 1 to", { "osc 1", "osc 2", "both" }) } });
