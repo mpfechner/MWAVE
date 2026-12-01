@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0
- * Copyright (C) 2026 swtdr34mz (DROMEDAR) */
+ * Copyright (C) 2026 swtdr34mz (OASE) */
 /* The factory programs (made by tools/make_presets.py): INIT and ten of our own. */
 #pragma once
 #include "dr.h"

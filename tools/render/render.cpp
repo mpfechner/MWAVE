@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0
- * Copyright (C) 2026 swtdr34mz (DROMEDAR) */
+ * Copyright (C) 2026 swtdr34mz (OASE) */
 /* The panel as a picture (for the README, the website, checking the look without a DAW):
  *   dr_render out.png [program] [scale] [layout: rack, 43, rack+faders, 43+faders (the fader page)] [zoom: a section's name]                                  */
 #include "../../src/PluginEditor.h"

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MPL-2.0
-# Copyright (C) 2026 swtdr34mz (DROMEDAR)
+# Copyright (C) 2026 swtdr34mz (OASE)
 """The factory programs: INIT and ten of our own (a knob 0..127, a bipolar one -64..+63, a choice by its name, a
 switch 0 / 1), made into dsp/presets.c:   python3 tools/make_presets.py > dsp/presets.c
 tools/levels.json (tools/calibrate.sh) sets each program's VOICE LEVEL so they all play about as loud.
@@ -10,7 +10,7 @@ import json, os, subprocess, tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 def table():
-    exe = os.path.join(tempfile.gettempdir(), "dromedar_params_dump")
+    exe = os.path.join(tempfile.gettempdir(), "oase_params_dump")
     subprocess.run(["cc", "-O1", "-o", exe, os.path.join(ROOT, "tools/params_dump.c"), os.path.join(ROOT, "dsp/params.c"), "-lm"], check=True)
     return {p["id"]: p for p in json.loads(subprocess.run([exe], capture_output=True, text=True, check=True).stdout)}
 
@@ -161,7 +161,7 @@ def main():
     lp = os.path.join(ROOT, "tools/levels.json")
     if os.path.exists(lp) and not os.environ.get("DR_NOLEVELS"):
         levels = json.load(open(lp))
-    out = ["/* SPDX-License-Identifier: MPL-2.0", " * Copyright (C) 2026 swtdr34mz (DROMEDAR) */",
+    out = ["/* SPDX-License-Identifier: MPL-2.0", " * Copyright (C) 2026 swtdr34mz (OASE) */",
            "/* Made by tools/make_presets.py - not to be edited by hand. */", '#include "presets.h"', "#include <string.h>", "",
            "typedef struct { const char *id; float v; } kv_t;", ""]
     for i, (name, cat, d) in enumerate(PRESETS):

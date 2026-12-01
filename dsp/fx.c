@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0
- * Copyright (C) 2026 swtdr34mz (DROMEDAR) */
+ * Copyright (C) 2026 swtdr34mz (OASE) */
 #include "fx.h"
 #include "dr.h"
 #include <math.h>

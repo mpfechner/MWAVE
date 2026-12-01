@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0
- * Copyright (C) 2026 swtdr34mz (DROMEDAR) */
+ * Copyright (C) 2026 swtdr34mz (OASE) */
 /* The panel's materials, drawn once and kept as images at the resolution the screen needs: the lacquer (lime, with
  * metallic flake in it; its fine orange peel lit pixel by pixel by a desk lamp over the top right - its reflection
  * shows only where the coat is smoother, fingerprints show in it as oil does, dust lies on it), the black knobs
@@ -23,10 +23,10 @@ juce::Image paint(int w, int h, float scale, juce::Colour base, juce::uint32 see
                   juce::Rectangle<float> part = {});
 void releaseCaches();
 
-/* ---------------------------------------------------------------------- DROMEDAR (Material.cpp) --- */
+/* ---------------------------------------------------------------------- OASE (Material.cpp) --- */
 /* a field printed into the face (a rounded box); blend: how softly it flows into a neighbour where they meet */
 struct Zone { juce::Rectangle<float> r; float radius; juce::Colour c; float blend = 0.0f; int group = 0; };   /* (only one group's fields flow together) */
-/* the face: finish 0 light (brushed aluminium), 1 dark (black anodised); the fields printed into it */
+/* the face: finish 0 light (brushed aluminium), 1 dark (graphite); the fields printed into it */
 juce::Image coat(int w, int h, float scale, int finish, juce::uint32 seed, Light light, const std::vector<juce::Rectangle<float>> &wear,
                  const std::vector<Print> &prints, const std::vector<Zone> &zones, const std::atomic<bool> *abort = nullptr,
                  juce::Rectangle<float> part = {});

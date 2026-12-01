@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0
- * Copyright (C) 2026 swtdr34mz (DROMEDAR) */
+ * Copyright (C) 2026 swtdr34mz (OASE) */
 /* The fader page (as on JD-NEIN and SCHULTZ): FADERS swaps the panel for it, at the same size, PANEL swaps back. Every
  * parameter straight to hand, no pages - faders for values (drag, Shift: fine, double-click: its default, the wheel), LEDs
  * for a few choices (a click), small windows for long lists (a click: the list; the wheel: the next). Right-click: the
@@ -175,7 +175,7 @@ void Palette::layout(float width, float height)
                          o ? F(P_O2_ENV1, "env 1") : F(P_O1_FM, "fm") } });
     }
     secs.push_back({ "SYNC / ENV 1", { L(P_SYNC, "sync", { "off", "hard", "soft" }), L(P_ENV1_DEST, "env 1 to", { "osc 1", "osc 2", "both" }) } });
-    secs.push_back({ "PRE FILTER MIX", { F(P_MX_O1, "osc 1"), F(P_MX_SUB1, "sub 1"), F(P_MX_RING, "ring"), F(P_MX_NOISE, "noise"),
+    secs.push_back({ "SOURCES", { F(P_MX_O1, "osc 1"), F(P_MX_SUB1, "sub 1"), F(P_MX_RING, "ring"), F(P_MX_NOISE, "noise"),
                      L(P_NOISE_COLOR, "color", { "white", "pink", "red" }), F(P_MX_O2, "osc 2"), F(P_MX_SUB2, "sub 2"), F(P_FEEDBACK, "feedback") } });
     for (int f = 0; f < 2; f++) {
         const int b = f ? P_F2_FREQ : P_F1_FREQ;
@@ -183,7 +183,7 @@ void Palette::layout(float width, float height)
         if (f) { c.push_back(L(P_F2_INPUT, "input", { "mix", "notch", "bp", "off" })); c.push_back(L(P_F_BYPASS, "bypass", OFFON)); }
         secs.push_back({ f ? "FILTER 2  24 dB" : "FILTER 1  12 dB", c });
     }
-    secs.push_back({ "POST FILTER MIX", { F(P_PF_F1LP, "f1 lp"), F(P_PF_F1HP, "f1 hp"), F(P_PF_F1BP, "f1 bp"), L(P_BP_INVERT, "bp inv", OFFON),
+    secs.push_back({ "OUTPUT", { F(P_PF_F1LP, "f1 lp"), F(P_PF_F1HP, "f1 hp"), F(P_PF_F1BP, "f1 bp"), L(P_BP_INVERT, "bp inv", OFFON),
                      F(P_PF_F2LP, "f2 lp"), F(P_PF_PRE, "pre"), Sl(P_PF_SRC, "pre source") } });
     const char *EN[3] = { "ENV 1  PITCH", "ENV 2  FILTER", "ENV 3  AMP" };
     for (int e = 0; e < 3; e++) {
@@ -335,8 +335,8 @@ void Palette::paint(juce::Graphics &g)
             b.setColour(C_INK.withAlpha(0.7f)); b.drawRoundedRectangle(r.reduced(4.0f), 14.0f, 2.0f);
             auto hf = Fonts::get().heading(40.0f);
             b.setFont(hf);
-            b.setColour(Colour(0x22000000)); b.drawSingleLineText("DROMEDAR", (int)(r.getX() + 30.6f), (int)(r.getCentreY() + 6.6f));
-            b.setColour(C_INK); b.drawSingleLineText("DROMEDAR", (int)(r.getX() + 30), (int)(r.getCentreY() + 6));
+            b.setColour(Colour(0x22000000)); b.drawSingleLineText("OASE", (int)(r.getX() + 30.6f), (int)(r.getCentreY() + 6.6f));
+            b.setColour(C_INK); b.drawSingleLineText("OASE", (int)(r.getX() + 30), (int)(r.getCentreY() + 6));
             auto pf = Fonts::get().print(17.0f);
             b.setFont(pf);
             b.setColour(C_INK.withAlpha(0.8f));

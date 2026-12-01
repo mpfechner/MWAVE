@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: MPL-2.0
- * Copyright (C) 2026 swtdr34mz (DROMEDAR) */
-/* DROMEDAR's materials, traced pixel by pixel and kept as images at the resolution the screen needs:
+ * Copyright (C) 2026 swtdr34mz (OASE) */
+/* OASE's materials, traced pixel by pixel and kept as images at the resolution the screen needs:
  *   the face   LIGHT: brushed aluminium, a warm champagne silver - its grain running across, so the lamp's reflection
  *              stretches into soft vertical streaks and shows only where the metal is smoother; the fields printed
  *              into it in night indigo (the brushing still shows through the thin ink).
- *              DARK: black anodised aluminium - a fine bead-blasted satin, its sheen broad and low; the fields a shade
+ *              DARK: graphite aluminium - a fine bead-blasted satin, its sheen broad and low; the fields a shade
  *              deeper, a breath of blue in them.
  *              Both: fingerprints show in the sheen as oil does, hands polished it round the busy knobs, dust lies on it
  *              (between the parts - the parts are drawn later, over it).
@@ -79,7 +79,7 @@ Image coat(int w, int h, float scale, int finish, juce::uint32 seed, Light L, co
     const int W = juce::jmax(1, (int)std::lround((float)w * scale)), H = juce::jmax(1, (int)std::lround((float)h * scale));
     Image img(Image::RGB, W, H, false);
     const bool dark = finish == 1;
-    const Colour base = dark ? Colour(0xff1d1e21) : Colour(0xffc4c1b8);
+    const Colour base = dark ? Colour(0xff4a4b4f) : Colour(0xffcbc3b2);
     const float br = base.getFloatRed() * 255, bg = base.getFloatGreen() * 255, bb = base.getFloatBlue() * 255;
     const V3 lampP = { L.lx, L.ly, L.lz }, eyeP = { L.vx, L.vy, L.vz };
     const float lampD0 = L.lz;

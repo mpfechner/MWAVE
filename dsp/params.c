@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0
- * Copyright (C) 2026 swtdr34mz (DROMEDAR) */
+ * Copyright (C) 2026 swtdr34mz (OASE) */
 /* The parameters: one table, built once. Each: its stable id, its name for the host, its words on the display, its
  * kind, its default (INIT PROGRAM), its choices. And the texts the display shows. */
 #include "dr.h"
@@ -136,7 +136,7 @@ static void build(void)
     UNI(P_F2_RES, "f2_res", "FILTER 2 RESONANCE", "F2 Resonance", 0);
     BI(P_F2_ENV, "f2_env", "FILTER 2 ENV 2 AMOUNT", "F2 Env2 Amt", 30);
     UNI(P_F2_KEY, "f2_key", "FILTER 2 KEY TRACK", "F2 Key Track", 64);
-    CH(P_F2_INPUT, "f2_input", "F2 INPUT", "F2 Input", F2IN, F2I_MIX);
+    CH(P_F2_INPUT, "f2_input", "F2 FEED", "F2 Feed", F2IN, F2I_MIX);
     SW(P_F_BYPASS, "f_bypass", "FILTER BYPASS", "Filter Bypass", 0);
 
     UNI(P_PF_F1LP, "pf_f1lp", "POST F1 LOW PASS", "Post F1 LP", 0);
@@ -144,8 +144,8 @@ static void build(void)
     UNI(P_PF_F1BP, "pf_f1bp", "POST F1 BAND PASS", "Post F1 BP", 0);
     SW(P_BP_INVERT, "bp_invert", "BP INVERT", "BP Invert", 0);
     UNI(P_PF_F2LP, "pf_f2lp", "POST F2 LOW PASS", "Post F2 LP", 110);
-    UNI(P_PF_PRE, "pf_pre", "POST PRE FILTER", "Post Pre Filter", 0);
-    CH(P_PF_SRC, "pf_src", "PRE FILTER SOURCE", "Pre Filter Src", PSRC, PS_O1SINE);
+    UNI(P_PF_PRE, "pf_pre", "DIRECT", "Direct", 0);
+    CH(P_PF_SRC, "pf_src", "DIRECT SOURCE", "Direct Src", PSRC, PS_O1SINE);
 
     /*        delay  A   D1  D2L  D2   S   R1  R2L  R2 */
     env(P_E1_DELAY, 1, 0, 50, 0, 0, 0, 40, 0, 40);
@@ -258,7 +258,7 @@ int dr_param_find(const char *id)
 
 float dr_tempo_of(float v) { return 40.0f + 200.0f * v; }
 float dr_lfo_rate_hz(float v) { return 0.05f * powf(600.0f, v); }
-/* OFF (0) .. 30 s, half the travel about a second (as the A6's 131 s is too long to set by hand) */
+/* OFF (0) .. 30 s, half the travel about a second (longer is too long to set by hand) */
 float dr_env_time(float v) { return v <= 0.0f ? 0.0f : 0.002f + 30.0f * v * v * v * v; }
 
 static void time_text(float s, char *out, int len)

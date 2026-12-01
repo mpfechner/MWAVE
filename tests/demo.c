@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MPL-2.0
- * Copyright (C) 2026 swtdr34mz (DROMEDAR) */
+ * Copyright (C) 2026 swtdr34mz (OASE) */
 /* The engine's tests: every factory program played (a line, then a chord held), checked for silence, clipping, NaN and
- * the CPU it takes; every wave, both filters with every F2 INPUT, the post filter mix, sync, the envelopes' stages and
+ * the CPU it takes; every wave, both filters with every F2 feed, the output mix, sync, the envelopes' stages and
  * LOOP, the keyboard modes, MPE, the arpeggiator. Demo sounds as WAVs in out/.
  *   (cc -O2 -o demo demo.c ../dsp/[a-z]*.c -lm) && ./demo          ./demo --levels: the loudness of each (calibrate.sh) */
 #include "../dsp/dr.h"
@@ -116,7 +116,7 @@ int main(int argc, char **argv)
         { P_O1_SQR, 1, "osc 1 square" }, { P_O1_TRI, 1, "osc 1 tri" }, { P_O1_SINE, 1, "osc 1 sine" }, { P_SYNC, SY_HARD, "hard sync" },
         { P_SYNC, SY_SOFT, "soft sync" }, { P_MX_RING, 1, "ring" }, { P_MX_NOISE, 1, "noise" }, { P_NOISE_COLOR, NC_RED, "red noise" },
         { P_FEEDBACK, 1, "feedback" }, { P_F2_INPUT, F2I_NOTCH, "f2 notch" }, { P_F2_INPUT, F2I_BP, "f2 bp" }, { P_F2_INPUT, F2I_OFF, "f2 off" },
-        { P_F_BYPASS, 1, "bypass" }, { P_PF_PRE, 1, "pre filter" }, { P_E3_LOOP, 1, "amp loop" }, { P_KBD_MODE, KM_UNISON, "unison" },
+        { P_F_BYPASS, 1, "bypass" }, { P_PF_PRE, 1, "direct" }, { P_E3_LOOP, 1, "amp loop" }, { P_KBD_MODE, KM_UNISON, "unison" },
         { P_KBD_MODE, KM_MONO, "mono" }, { P_ARP_ON, 1, "arp" }, { P_F1_RES, 1, "f1 self-osc" }, { P_F2_RES, 1, "f2 self-osc" },
     };
     for (size_t k = 0; k < sizeof T / sizeof T[0]; k++) {

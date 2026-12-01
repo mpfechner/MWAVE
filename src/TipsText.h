@@ -1,14 +1,22 @@
-/* the tooltips' words, from the DROMEDAR manual (swtdr34mz-afk.github.io/manuals/dromedar/).
+/* the tooltips' words, from the OASE manual (swtdr34mz-afk.github.io/manuals/oase/).
    Made by the manual tools: edit the manual's words there, not here. */
 #pragma once
 #include "SwtdHelp.h"
 
 static const swtd::TipText kTips[] = {
+    { "GRAPHITE", u8"The panel's finish: champagne aluminium or graphite." },
+    { "F1 LOW", u8"FILTER 1's low pass in the output." },
+    { "F1 HIGH", u8"FILTER 1's high pass in the output; with the low pass: a notch." },
+    { "F1 BAND", u8"FILTER 1's band pass in the output." },
+    { "F2 LOW", u8"FILTER 2's 4-pole low pass in the output." },
+    { "DYN", u8"How much velocity changes this envelope's depth." },
+    { "GLIDE ON", u8"Portamento on or off: notes glide into each other." },
+    { "GLIDE", u8"Portamento time: how long a note slides to the next." },
     { "PHONE", u8"Phone remote: scan the QR code with a phone on the same Wi-Fi." },
     { "FADERS", u8"The fader page: every parameter at once, no pages." },
     { "VIEW", u8"Shows this section's page on the display; the soft knobs set it." },
     { "2 ROWS", u8"Two rows instead of the long top: for smaller screens." },
-    { "DARK", u8"The panel's finish: brushed aluminium or black anodised." },
+    { "DARK", u8"The panel's finish: champagne aluminium or graphite." },
     { "BLUE LCD", u8"The display: yellow-green or blue." },
     { "TEMPO", u8"The clock for the arpeggiator and the synced LFOs and delay (the host's when HOST is on)." },
     { "ARP", u8"The arpeggiator on or off. Its settings: VIEW." },
@@ -42,14 +50,14 @@ static const swtd::TipText kTips[] = {
     { "RESONANCE", u8"Emphasis at the cutoff; at the top it whistles on its own." },
     { "ENV 2 AMOUNT", u8"How far ENV 2 opens (+) or closes (-) the filter." },
     { "KEY TRACK", u8"High notes open the filter more." },
-    { "BYPASS", u8"Both filters left out: the pre filter mix straight to the amp." },
-    { "F2 INPUT", u8"Feeds FILTER 2 from the MIX, FILTER 1's NOTCH or its BP (none lit: off)." },
+    { "BYPASS", u8"Both filters left out: the sources straight to the amp." },
+    { "FEED", u8"Feeds FILTER 2 from the MIX, FILTER 1's NOTCH or its BP (none lit: off)." },
     { "F1 LOW PASS", u8"FILTER 1's low pass in the output." },
     { "F1 HIGH PASS", u8"FILTER 1's high pass in the output; with the low pass: a notch." },
     { "F1 BAND PASS", u8"FILTER 1's band pass in the output." },
     { "INVERT", u8"Turns the band pass upside down against the others." },
     { "F2 LOW PASS", u8"FILTER 2's 4-pole low pass in the output." },
-    { "PRE FILTER", u8"An unfiltered signal in the output: OSC 1's or OSC 2's sine, the ring, or the mix." },
+    { "DIRECT", u8"An unfiltered signal in the output: OSC 1's or OSC 2's sine, the ring, or the mix." },
     { "DELAY", u8"How long the envelope waits after the key before it starts." },
     { "ATTACK", u8"How long it takes to rise to the top." },
     { "DECAY 1", u8"How long it falls from the top to the D2 LEVEL." },

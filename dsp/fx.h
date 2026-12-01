@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0
- * Copyright (C) 2026 swtdr34mz (DROMEDAR) */
+ * Copyright (C) 2026 swtdr34mz (OASE) */
 /* The effects, in a fixed order: ANALOG DISTORTION (soft / hard rectifier, bit crusher I / II, gnasher; its tone, mix,
  * level) -> PHASER (six stages) -> CHORUS / FLANGER / DOUBLER / SLAPBACK -> DELAY (stereo or ping-pong) -> REVERB (stereo
  * in, diffused, eight lines that each wander a little - dense and soft) -> a limiter. Each reads its parameters straight

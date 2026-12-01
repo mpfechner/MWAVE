@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0
- * Copyright (C) 2026 swtdr34mz (DROMEDAR) */
+ * Copyright (C) 2026 swtdr34mz (OASE) */
 /* What the panel's parts do: the fonts, the controls (knobs, keys with their LEDs, LED lists, the ribbon), the graphic
  * LCD and its pages, the programs (the list, stepping, STORE, COMPARE), the finishes, the window (its size kept). */
 #include "PluginEditor.h"

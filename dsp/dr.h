@@ -1,18 +1,18 @@
 /* SPDX-License-Identifier: MPL-2.0
- * Copyright (C) 2026 swtdr34mz (DROMEDAR) */
-/* DROMEDAR: a big analog-style polysynth in the spirit of the Alesis Andromeda A6 - its voice, up to 32 of them.
+ * Copyright (C) 2026 swtdr34mz (OASE) */
+/* OASE: a big analog-style polysynth - its voice, up to 32 of them.
  *
  *   OSC 1, OSC 2   SQR, SAW, TRI, SINE switched in together (any number at once), PULSE WIDTH, PWM (LFO 2), SEMITONE
  *                  (+-24), CENTS (+-50), FINE (+-10 cents); OSC 1: OSC 2 FM (linear, audio rate); OSC 2: ENV 1 AMOUNT
  *                  (the pitch envelope, to OSC 1, OSC 2 or both). SYNC between them: OFF, HARD (OSC 1 restarted by
  *                  OSC 2) or SOFT (OSC 1 turned back by it). A SUB under each (a square an octave down).
- *   PRE FILTER MIX OSC 1, SUB 1, RING MOD (OSC 1 x OSC 2), NOISE (white, pink, red), OSC 2, SUB 2 at their levels;
+ *   SOURCES        OSC 1, SUB 1, RING MOD (OSC 1 x OSC 2), NOISE (white, pink, red), OSC 2, SUB 2 at their levels;
  *                  FEEDBACK: the voice's own output back into its filters (grit, growl)
  *   FILTER 1       a 2-pole state-variable filter (12 dB), its low pass, high pass and band pass all out at once;
  *                  FREQ, RESONANCE, ENV 2 AMOUNT, KEY TRACK
  *   FILTER 2       a 4-pole ladder low pass (24 dB): FREQ, RESONANCE, ENV 2 AMOUNT, KEY TRACK. Its INPUT: the pre
  *                  filter mix, FILTER 1's band pass or FILTER 1's notch. FILTER BYPASS: both left out.
- *   POST FILTER MIX F1 LOW PASS, F1 HIGH PASS (both up: a notch), F1 BAND PASS (BP INVERT), F2 LOW PASS and PRE
+ *   OUTPUT         F1 LOW PASS, F1 HIGH PASS (both up: a notch), F1 BAND PASS (BP INVERT), F2 LOW PASS and PRE
  *                  FILTER (OSC 1's sine, OSC 2's sine, the ring or the whole mix, unfiltered) at their levels
  *   ENV 1 (PITCH), ENV 2 (FILTER), ENV 3 (AMP)
  *                  each: DELAY, ATTACK, DECAY 1 to the D2 LEVEL, DECAY 2 to the SUSTAIN, RELEASE 1 to the R2 LEVEL,
@@ -22,7 +22,7 @@
  *                  LFO 1 its DELAY. LFO 2 also drives the PWM.
  *   S&H            a sample & hold of noise: RATE (or the tempo), SMOOTH, AMOUNT to a TARGET
  *   MOD MATRIX     eight slots: SOURCE, DESTINATION, AMOUNT (+-)
- *   VOICE MIX      LEVEL, PAN, SPREAD (the voices across the stereo field)
+ *   VOICE          LEVEL, PAN, SPREAD (the voices across the stereo field)
  *   KBD MODE       POLY, MONO, UNISON (2..16 voices on a key, UNISON DETUNE); PORTAMENTO (TIME, ALWAYS / LEGATO)
  *   CLOCK / ARP    UP, DOWN, UP & DOWN, CHORD, RANDOM over 1..3 octaves, 16 patterns, the division, GATE, its own tempo or
  *                  the host's, HOLD
@@ -47,12 +47,12 @@ enum {
     /* OSC 2 */
     P_O2_SQR, P_O2_SAW, P_O2_TRI, P_O2_SINE, P_O2_PW, P_O2_PWM, P_O2_SEMI, P_O2_CENTS, P_O2_FINE, P_O2_ENV1, P_ENV1_DEST,
     P_SYNC,
-    /* pre filter mix */
+    /* sources */
     P_MX_O1, P_MX_SUB1, P_MX_RING, P_MX_NOISE, P_MX_O2, P_MX_SUB2, P_NOISE_COLOR, P_FEEDBACK,
     /* filters */
     P_F1_FREQ, P_F1_RES, P_F1_ENV, P_F1_KEY,
     P_F2_FREQ, P_F2_RES, P_F2_ENV, P_F2_KEY, P_F2_INPUT, P_F_BYPASS,
-    /* post filter mix */
+    /* output mix */
     P_PF_F1LP, P_PF_F1HP, P_PF_F1BP, P_BP_INVERT, P_PF_F2LP, P_PF_PRE, P_PF_SRC,
     /* envelopes: eleven each */
     P_E1_DELAY, P_E1_A, P_E1_D1, P_E1_D2L, P_E1_D2, P_E1_S, P_E1_R1, P_E1_R2L, P_E1_R2, P_E1_LOOP, P_E1_DYN,

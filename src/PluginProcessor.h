@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MPL-2.0
- * Copyright (C) 2026 swtdr34mz (DROMEDAR) */
-/* DROMEDAR as a plugin (VST3; AU on the Mac; LV2 on Linux) and a standalone app: the engine (dsp/dr.h), its
+ * Copyright (C) 2026 swtdr34mz (OASE) */
+/* OASE as a plugin (VST3; AU on the Mac; LV2 on Linux) and a standalone app: the engine (dsp/dr.h), its
  * parameters for the host (automation, MIDI learn through the host, saved with the project), the factory programs as
  * the host's programs, MIDI in (MPE too), the host's tempo, the user's own programs, COMPARE, the phone remote. */
 #pragma once
@@ -24,7 +24,7 @@ public:
     juce::AudioProcessorEditor *createEditor() override;
     bool hasEditor() const override { return true; }
 
-    const juce::String getName() const override { return "DROMEDAR"; }
+    const juce::String getName() const override { return "OASE"; }
     bool acceptsMidi() const override { return true; }
     bool producesMidi() const override { return false; }
     bool isMidiEffect() const override { return false; }
@@ -39,7 +39,7 @@ public:
     void getStateInformation(juce::MemoryBlock &destData) override;
     void setStateInformation(const void *data, int sizeInBytes) override;
 
-    /* the user's own programs: files in Documents/DROMEDAR/Programs, after the factory ones */
+    /* the user's own programs: files in Documents/OASE/Programs, after the factory ones */
     struct UserPreset { juce::String name; std::vector<float> v; };
     std::vector<UserPreset> userPresets;
     static juce::File presetFolder();
@@ -61,7 +61,7 @@ public:
     std::atomic<float> uiScale{0.5f}, uiScaleCompact{0.5f};   /* the window's size (the long top's, the two rows'), saved with the project */
     std::atomic<int> uiLayout{0};              /* 0: the long top, 1: two rows */
     std::atomic<int> uiPalette{0};             /* the fader palette folded out */
-    std::atomic<int> uiFinish{0};              /* the panel: 0 light (brushed aluminium), 1 dark (black anodised) */
+    std::atomic<int> uiFinish{0};              /* the panel: 0 light (brushed aluminium), 1 dark (graphite) */
     std::atomic<int> uiLcd{0};                 /* the display: 0 yellow-green, 1 blue */
     static int lastLook(const char *what, int def);
     static void rememberLook(int finish, int lcd);
@@ -102,7 +102,7 @@ private:
 
 public:
     /* the phone remote (swtd-remote/): the main controls from a phone on the Wi-Fi */
-    swtd::remote::Remote remote{"DROMEDAR", juce::Colour(0xffd9b56a), this};
+    swtd::remote::Remote remote{"OASE", juce::Colour(0xffd9b56a), this};
 
 private:
     void setupRemote();

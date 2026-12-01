@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0
- * Copyright (C) 2026 swtdr34mz (DROMEDAR) */
+ * Copyright (C) 2026 swtdr34mz (OASE) */
 /* The parameter table as JSON (for tools/make_presets.py):   cc -o /tmp/pd tools/params_dump.c dsp/params.c -lm */
 #include "../dsp/dr.h"
 #include <stdio.h>

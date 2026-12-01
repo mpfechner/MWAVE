@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: MPL-2.0
- * Copyright (C) 2026 swtdr34mz (DROMEDAR) */
+ * Copyright (C) 2026 swtdr34mz (OASE) */
 /* The engine: voices (two oscillators with their waves switched in together and a sub under each, the ring, the noise,
  * FILTER 1 - a 2-pole state-variable filter with all three outputs - and FILTER 2 - a 4-pole ladder fed by the mix,
- * FILTER 1's notch or its band pass -, the post filter mix, three seven-stage envelopes, three LFOs and a sample &
+ * FILTER 1's notch or its band pass -, the output mix, three seven-stage envelopes, three LFOs and a sample &
  * hold, the modulation matrix), POLY / MONO / UNISON, portamento, MPE, the arpeggiator, the effects.
  * Each voice is a little its own, as on an analog instrument: its oscillators a hair off and drifting slowly, its
  * filters a touch higher or lower. */
@@ -150,7 +150,7 @@ dr_t *dr_new(float sr)
     for (int i = 0; i < DR_MAXVOICE; i++) {
         voice_t *v = &s->vo[i];
         v->rnd = 0x1234567u * (uint32_t)(i + 1);
-        /* each voice its own: a few cents off, its filters a little apart (as the A6's 16 voice cards) */
+        /* each voice its own: a few cents off, its filters a little apart (as on an analog polysynth's voice cards) */
         v->drift1 = (frand(&v->rnd) - 0.5f) * 3.0f;
         v->drift2 = (frand(&v->rnd) - 0.5f) * 3.0f;
         v->cutoff_off = (frand(&v->rnd) - 0.5f) * 0.8f;
@@ -459,7 +459,7 @@ static void voice_render(dr_t *s, voice_t *v, float *l, float *r, int n)
     const float pw2 = clampf(u(s, P_O2_PW) * 0.96f + 0.02f + u(s, P_O2_PWM) * 0.46f * lfo[1] + md[MD_O2_PW] * 0.45f, 0.02f, 0.98f);
     const float fm = clampf(u(s, P_O1_FM) + md[MD_O1_FM], 0.0f, 1.0f), fm_amt = fm * fm * 4.0f;
     const int sync = ch(s, P_SYNC);
-    /* the pre filter mix */
+    /* the sources */
     const float mo1 = clampf(u(s, P_MX_O1) + md[MD_MX_O1], 0, 1), mo2 = clampf(u(s, P_MX_O2) + md[MD_MX_O2], 0, 1);
     const float ms1 = clampf(u(s, P_MX_SUB1) + md[MD_MX_SUBS], 0, 1), ms2 = clampf(u(s, P_MX_SUB2) + md[MD_MX_SUBS], 0, 1);
     const float mrg = clampf(u(s, P_MX_RING) + md[MD_MX_RING], 0, 1), mns = clampf(u(s, P_MX_NOISE) + md[MD_MX_NOISE], 0, 1);
@@ -474,7 +474,7 @@ static void voice_render(dr_t *s, voice_t *v, float *l, float *r, int n)
     svf_coef(&F1, n2f(c1), clampf(u(s, P_F1_RES) + md[MD_F1_RES], 0.0f, 1.0f), sr);
     ladder_coef(&F2, n2f(c2), clampf(u(s, P_F2_RES) + md[MD_F2_RES], 0.0f, 1.0f), sr);
     const int f2in = ch(s, P_F2_INPUT), bypass = ch(s, P_F_BYPASS);
-    /* the post filter mix */
+    /* the output mix */
     const float a_lp = u(s, P_PF_F1LP), a_hp = u(s, P_PF_F1HP);
     const float a_bp = clampf(u(s, P_PF_F1BP) + md[MD_PF_F1], 0, 1) * (ch(s, P_BP_INVERT) ? -1.0f : 1.0f);
     const float a_f2 = clampf(u(s, P_PF_F2LP) + md[MD_PF_F2], 0, 1), a_pre = u(s, P_PF_PRE);

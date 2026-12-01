@@ -1,18 +1,18 @@
 /* SPDX-License-Identifier: MPL-2.0
- * Copyright (C) 2026 swtdr34mz (DROMEDAR) */
-/* DROMEDAR's face: a big analog polysynth's top without its keys (4000 x 960 units, scaled to the window): CLOCK /
- * MASTER / KBD MODE / PORTAMENTO on a dark slab at the left, the LFOs, OSC 1 and OSC 2 with SYNC between them, the PRE
- * FILTER MIX, in the middle the EFFECTS keys, the graphic LCD with its eight soft knobs and the program keys over the
- * RIBBON, FILTER 1 and FILTER 2 with F2 INPUT between them, the POST FILTER MIX, the three seven-stage envelopes and
- * the VOICE MIX. Our own artwork: the fields printed into the metal flow into each other where they belong together.
+ * Copyright (C) 2026 swtdr34mz (OASE) */
+/* OASE's face: a big analog polysynth's top without its keys (4000 x 960 units, scaled to the window). Top band: the
+ * name, the plugin's keys and MASTER, OSC 1 and OSC 2 side by side, the graphic LCD with its eight soft knobs in a row
+ * and the program keys, FILTER 1 and FILTER 2, OUTPUT with VOICE. Bottom band: the LFOs, SOURCES, the three
+ * seven-stage envelopes as fader banks, EFFECTS with the ribbon, the keyboard modes and the CLOCK. Our own artwork:
+ * terracotta (or ochre) fields printed into champagne (or graphite) metal, headings with a line after them.
  *
- * Two finishes (FINISH: LIGHT brushed aluminium, DARK black anodised), two displays (LCD: yellow-green or blue), two
+ * Two finishes (FINISH: LIGHT brushed aluminium, DARK graphite), two displays (LCD: yellow-green or blue), two
  * shapes (VIEW: the long top, or two rows for smaller screens) - each kept with the project and as the start for new
  * instances. FADERS swaps the panel for the fader page (every parameter at once, as on JD-NEIN and SCHULTZ). A section's
  * name: click it (a magnifier shows under the mouse), it comes up as large as the window allows; X, ESC or a click
  * beside it: back.
  *
- * The display works the original's way: its eight soft knobs set what the page shows (GLOBAL, the MATRIX's sources,
+ * The display: its eight soft knobs set what the page shows (GLOBAL, the MATRIX's sources,
  * destinations and amounts, ARP, an LFO's or the S&H's VIEW, an effect); a panel knob turned shows its value at the
  * bottom for a moment. Every knob: drag (Shift: fine), double-click (its default), the wheel; right-click: the host's
  * own menu for it (MIDI learn, automation). */
@@ -184,7 +184,7 @@ public:
     std::vector<Button *> buttons;
     std::vector<Knob *> softKnobs;
     szoom::Sharp sharp;
-    static constexpr float W = 4000.0f, H = 960.0f, WC = 2240.0f, HC = 1890.0f;
+    static constexpr float W = 4000.0f, H = 960.0f, WC = 2200.0f, HC = 1875.0f;
     bool lightsStill = false;
 private:
     Shell &shell;
@@ -237,6 +237,10 @@ private:
     int groupNow = 1;
     void tab(float cx, float cy, const juce::String &s, int ink, bool zoomable = false, juce::Rectangle<float> area = {});
     void line(float x0, float y0, float x1, float y1, float w, int ink) { lines.push_back({ { { x0, y0, x1, y1 }, { x0 + off.x, y0 + off.y, x1 + off.x, y1 + off.y } }, w, ink }); }
+    std::vector<Two<juce::Rectangle<float>>> faderSlots;
+    class PFader *fader(std::function<int()> t, const juce::String &label, float x, float y, float h, float labelDy = 0.0f);
+    /* a section's name, left, a line after it to the field's edge; zoomArea: a click on it shows that area large */
+    void title(float x, float y, const juce::String &s, int ink, float lineTo, juce::Rectangle<float> zoomArea = {});
     void build();
     void composeFace(float s);
     void startUpgrade(float s);
@@ -368,7 +372,7 @@ private:
     dr_ui::Shell shell;
     bool ready = false;
     /* tooltips (the control under the mouse: its name and the manual's line) and the ? button (SwtdHelp.h) */
-    swtd::Tips tips { this, "dromedar", kTips };
-    swtd::HelpButton help { "dromedar" };
+    swtd::Tips tips { this, "oase", kTips };
+    swtd::HelpButton help { "oase" };
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(DrEditor)
 };

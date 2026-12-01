@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0
- * Copyright (C) 2026 swtdr34mz (DROMEDAR) */
+ * Copyright (C) 2026 swtdr34mz (OASE) */
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 #include <cmath>
@@ -39,7 +39,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout DrProcessor::createLayout()
 
 DrProcessor::DrProcessor()
     : AudioProcessor(BusesProperties().withOutput("Output", juce::AudioChannelSet::stereo(), true)),
-      apvts(*this, nullptr, "DROMEDAR", createLayout())
+      apvts(*this, nullptr, "OASE", createLayout())
 {
     for (int i = 0; i < DR_NPARAM; i++) {
         params.push_back(apvts.getParameter(paramId(i)));
@@ -100,7 +100,7 @@ void DrProcessor::setupRemote()
 
 static juce::File settingsFile()
 {
-    return juce::File::getSpecialLocation(juce::File::userDocumentsDirectory).getChildFile("DROMEDAR").getChildFile("settings.xml");
+    return juce::File::getSpecialLocation(juce::File::userDocumentsDirectory).getChildFile("OASE").getChildFile("settings.xml");
 }
 float DrProcessor::lastScale(bool compact)
 {
@@ -120,7 +120,7 @@ int DrProcessor::lastLook(const char *what, int def)
 }
 void DrProcessor::rememberLook(int finish, int lcd)
 {
-    juce::XmlElement xml("DROMEDARSETTINGS");
+    juce::XmlElement xml("OASESETTINGS");
     if (auto old = juce::XmlDocument::parse(settingsFile())) xml = *old;
     xml.setAttribute("uiFinish", finish);
     xml.setAttribute("uiLcd", lcd);
@@ -134,7 +134,7 @@ int DrProcessor::lastPalette()
 }
 void DrProcessor::rememberUi(float s, float sc, int layout, int palette)
 {
-    juce::XmlElement xml("DROMEDARSETTINGS");
+    juce::XmlElement xml("OASESETTINGS");
     if (auto old = juce::XmlDocument::parse(settingsFile())) xml = *old;
     xml.setAttribute("uiScale", (double)juce::jlimit(0.15f, 1.0f, s));
     xml.setAttribute("uiScaleCompact", (double)juce::jlimit(0.15f, 1.0f, sc));
@@ -327,7 +327,7 @@ const juce::String DrProcessor::getProgramName(int index)
 
 juce::File DrProcessor::presetFolder()
 {
-    return juce::File::getSpecialLocation(juce::File::userDocumentsDirectory).getChildFile("DROMEDAR").getChildFile("Programs");
+    return juce::File::getSpecialLocation(juce::File::userDocumentsDirectory).getChildFile("OASE").getChildFile("Programs");
 }
 
 void DrProcessor::loadUserPresets()
@@ -339,7 +339,7 @@ void DrProcessor::loadUserPresets()
     dr_preset_values(0, def.data());
     for (auto &f : files)
         if (auto xml = juce::XmlDocument::parse(f)) {
-            if (!xml->hasTagName("DROMEDARPROGRAM")) continue;
+            if (!xml->hasTagName("OASEPROGRAM")) continue;
             UserPreset u;
             u.name = xml->getStringAttribute("name", f.getFileNameWithoutExtension());
             u.v.resize((size_t)DR_NPARAM);
@@ -354,7 +354,7 @@ int DrProcessor::savePreset(const juce::String &name)
 {
     auto clean = name.trim().substring(0, 16);
     if (clean.isEmpty()) return -1;
-    juce::XmlElement xml("DROMEDARPROGRAM");
+    juce::XmlElement xml("OASEPROGRAM");
     xml.setAttribute("name", clean);
     xml.setAttribute("version", 1);
     for (int i = 0; i < P_INSTRUMENT; i++) xml.setAttribute(dr_param_info(i)->id, (double)value(i));

@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0
- * Copyright (C) 2026 swtdr34mz (DROMEDAR) */
+ * Copyright (C) 2026 swtdr34mz (OASE) */
 /* The panel's workings without a DAW: the window's size kept (closed and opened again, with the project); two rows
  * and back, each its own size; the section zoom; FADERS; the finish and the display kept; the display's pages and the
  * soft knobs; COMPARE; a new program keeps the instrument's settings; nothing printed on the panel runs into a knob, a

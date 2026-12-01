@@ -1,4 +1,4 @@
-# Builds DROMEDAR for Windows (VST3), the Mac (VST3, AU, Standalone; Universal) and Linux (VST3, LV2,
+# Builds OASE for Windows (VST3), the Mac (VST3, AU, Standalone; Universal) and Linux (VST3, LV2,
 # Standalone) on every push, checks it with pluginval, runs the engine's tests and renders the panel.
 # The zips are under the run's "Artifacts"; a tag v* (or a release published on GitHub) also puts them in its release.
 # Mac runners are scarce (a few at a time for the whole account): the Mac builds only on a release (tag, release,
@@ -40,7 +40,7 @@ jobs:
           ./demo
       - uses: actions/upload-artifact@v4
         with:
-          name: DROMEDAR-demo-sounds
+          name: OASE-demo-sounds
           path: tests/out/*.wav
 
   # the panel as pictures (tools/render): the look, checked without a DAW
@@ -66,7 +66,7 @@ jobs:
           xvfb-run -a build-render/dr_ui_test_artefacts/Release/dr_ui_test || build-render/dr_ui_test_artefacts/Release/dr_ui_test
       - uses: actions/upload-artifact@v4
         with:
-          name: DROMEDAR-panel
+          name: OASE-panel
           path: shots/*.png
 
   build:
@@ -99,7 +99,7 @@ jobs:
             try { Invoke-WebRequest -Uri https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_Windows.zip -OutFile pluginval.zip; Expand-Archive pluginval.zip -DestinationPath pluginval; break }
             catch { if ($i -eq 6) { throw }; Start-Sleep -Seconds 10 }
           }
-          $p = Start-Process -FilePath pluginval/pluginval.exe -ArgumentList '--strictness-level','8','--timeout-ms','600000','--output-dir','pluginval-log','--validate','"build/Dromedar_artefacts/Release/VST3/DROMEDAR.vst3"' -Wait -PassThru -NoNewWindow
+          $p = Start-Process -FilePath pluginval/pluginval.exe -ArgumentList '--strictness-level','8','--timeout-ms','600000','--output-dir','pluginval-log','--validate','"build/Oase_artefacts/Release/VST3/OASE.vst3"' -Wait -PassThru -NoNewWindow
           Get-ChildItem pluginval-log -ErrorAction SilentlyContinue | ForEach-Object { Get-Content $_.FullName | Select-Object -Last 60 }
           if ($p.ExitCode -ne 0) { throw "pluginval failed ($($p.ExitCode))" }
 
@@ -109,17 +109,17 @@ jobs:
         run: |
           curl -fsSL --retry 6 --retry-all-errors --retry-delay 10 -o pluginval.zip https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_Linux.zip
           unzip -q pluginval.zip
-          xvfb-run -a ./pluginval --strictness-level 8 --timeout-ms 600000 --validate "build/Dromedar_artefacts/Release/VST3/DROMEDAR.vst3"
+          xvfb-run -a ./pluginval --strictness-level 8 --timeout-ms 600000 --validate "build/Oase_artefacts/Release/VST3/OASE.vst3"
 
       - name: package (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $a = "build/Dromedar_artefacts/Release"
+          $a = "build/Oase_artefacts/Release"
           $v = (Get-Content VERSION -Raw).Trim()
-          $o = "DROMEDAR-$v-Windows"
+          $o = "OASE-$v-Windows"
           New-Item -ItemType Directory -Force $o | Out-Null
-          Copy-Item -Recurse "$a/VST3/DROMEDAR.vst3" $o/
+          Copy-Item -Recurse "$a/VST3/OASE.vst3" $o/
           Copy-Item README.md $o/
           Compress-Archive -Path $o -DestinationPath "$o.zip"
 
@@ -129,20 +129,20 @@ jobs:
         shell: bash
         run: |
           mkdir -p ~/Library/Audio/Plug-Ins/Components
-          cp -R "build/Dromedar_artefacts/Release/AU/DROMEDAR.component" ~/Library/Audio/Plug-Ins/Components/
+          cp -R "build/Oase_artefacts/Release/AU/OASE.component" ~/Library/Audio/Plug-Ins/Components/
           killall -9 AudioComponentRegistrar || true
-          auval -v aumu Drmd Swtd
+          auval -v aumu Oase Swtd
 
       - name: package (macOS)
         if: runner.os == 'macOS'
         shell: bash
         run: |
-          a="build/Dromedar_artefacts/Release"
-          o=DROMEDAR-$(tr -d ' \r\n' < VERSION)-macOS
+          a="build/Oase_artefacts/Release"
+          o=OASE-$(tr -d ' \r\n' < VERSION)-macOS
           mkdir -p $o
-          cp -R "$a/VST3/DROMEDAR.vst3" "$a/AU/DROMEDAR.component" "$a/Standalone/DROMEDAR.app" $o/
+          cp -R "$a/VST3/OASE.vst3" "$a/AU/OASE.component" "$a/Standalone/OASE.app" $o/
           for b in $o/*.vst3 $o/*.component $o/*.app; do codesign --force --deep -s - "$b"; done
-          lipo -info "$o/DROMEDAR.vst3/Contents/MacOS/DROMEDAR"
+          lipo -info "$o/OASE.vst3/Contents/MacOS/OASE"
           cp README.md $o/
           ditto -c -k --sequesterRsrc --keepParent $o $o.zip
           # the installer: VST3, AU and app in their folders, no xattr step (packaging/macos/build_pkg.sh)
@@ -152,26 +152,26 @@ jobs:
         if: runner.os == 'Linux'
         shell: bash
         run: |
-          a="build/Dromedar_artefacts/Release"
-          o=DROMEDAR-$(tr -d ' \r\n' < VERSION)-Linux
+          a="build/Oase_artefacts/Release"
+          o=OASE-$(tr -d ' \r\n' < VERSION)-Linux
           mkdir -p $o
-          cp -R "$a/VST3/DROMEDAR.vst3" "$a/LV2/DROMEDAR.lv2" "$a/Standalone/DROMEDAR" $o/
+          cp -R "$a/VST3/OASE.vst3" "$a/LV2/OASE.lv2" "$a/Standalone/OASE" $o/
           cp README.md $o/
           tar czf $o.tar.gz $o
 
       - uses: actions/upload-artifact@v4
         with:
-          name: DROMEDAR-${{ matrix.name }}
+          name: OASE-${{ matrix.name }}
           path: |
-            DROMEDAR-*.zip
-            DROMEDAR-*.tar.gz
-            DROMEDAR-*.pkg
+            OASE-*.zip
+            OASE-*.tar.gz
+            OASE-*.pkg
 
       - name: release
         if: startsWith(github.ref, 'refs/tags/v') && (github.event_name == 'release' || github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            DROMEDAR-*.zip
-            DROMEDAR-*.tar.gz
-            DROMEDAR-*.pkg
+            OASE-*.zip
+            OASE-*.tar.gz
+            OASE-*.pkg
