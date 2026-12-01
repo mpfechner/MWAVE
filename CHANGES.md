@@ -4,6 +4,9 @@ The newest first. To release a new version: raise the number in VERSION and put 
 "## <the new number>". After the merge into main the release is made by itself (auto-release.yml), the
 downloads are built into it, and the website and the Discord post follow.
 
+## 0.1.1
+The display sharp at every window size: its dots sit on whole screen pixels, no more stripes over the text and the lit bars.
+
 ## 0.1.0
 First release: a big analog-style polysynth, a desktop instrument without keys.
 Two oscillators per voice: SQR, SAW, TRI and SINE switched in together, pulse width and PWM, semitone, cents, fine, OSC 2 FM, hard or soft sync.

@@ -359,17 +359,37 @@ void Lcd::paint(juce::Graphics &g)
     const Colour on = blue ? Colour(0xfff4f6ff) : Colour(0xff1c2410), off = blue ? Colour(0x1effffff) : Colour(0x14102000);
     juce::ColourGradient back(bg0, r.getCentreX(), r.getCentreY() - r.getHeight() * 0.2f, bg1, r.getX(), r.getBottom(), true);
     g.setGradientFill(back); g.fillRect(r);
-    const float cw = r.getWidth() / (float)DW, chh = r.getHeight() / (float)DH;
-    const float gap = juce::jmax(0.12f, cw * 0.14f);
-    juce::RectangleList<float> lit, dim;
-    for (int y = 0; y < DH; y++)
-        for (int x = 0; x < DW; x++) {
-            juce::Rectangle<float> d(r.getX() + (float)x * cw, r.getY() + (float)y * chh, cw - gap, chh - gap);
-            (D.d[y][x] ? lit : dim).addWithoutMerging(d);
+    /* the dots drawn on the screen's own pixels: every dot's edges on whole pixels, so no dot is thinner than its
+       neighbour (at a scale between two pixel sizes the dots otherwise beat into stripes, a moire) */
+    const float ps = juce::jmax(1.0f, g.getInternalContext().getPhysicalPixelScaleFactor());
+    const int iw = juce::jmax(DW, (int)std::lround(r.getWidth() * ps)), ih = juce::jmax(DH, (int)std::lround(r.getHeight() * ps));
+    juce::Image dots(juce::Image::ARGB, iw, ih, true);
+    {
+        const float cw = (float)iw / (float)DW, chh = (float)ih / (float)DH;
+        const int gx = cw >= 3.0f ? juce::jmax(1, (int)std::lround(cw * 0.16f)) : 0;
+        const int gy = chh >= 3.0f ? juce::jmax(1, (int)std::lround(chh * 0.16f)) : 0;
+        juce::Image::BitmapData bd(dots, juce::Image::BitmapData::writeOnly);
+        const juce::PixelARGB pOn = (on.withAlpha(blue ? 0.96f : 0.86f)).getPixelARGB(), pOff = off.getPixelARGB();
+        for (int y = 0; y < DH; y++) {
+            const int y0 = (int)std::lround((float)y * chh), y1 = juce::jmax(y0 + 1, (int)std::lround((float)(y + 1) * chh) - gy);
+            for (int x = 0; x < DW; x++) {
+                const int x0 = (int)std::lround((float)x * cw), x1 = juce::jmax(x0 + 1, (int)std::lround((float)(x + 1) * cw) - gx);
+                const auto px = D.d[y][x] ? pOn : pOff;
+                for (int yy = y0; yy < y1 && yy < ih; yy++) {
+                    auto *row = (juce::PixelARGB *)bd.getLinePointer(yy);
+                    for (int xx = x0; xx < x1 && xx < iw; xx++) row[xx] = px;
+                }
+            }
         }
-    g.setColour(off); g.fillRectList(dim);
-    if (blue) { g.setColour(on.withAlpha(0.25f)); for (auto &q : lit) g.fillRect(q.expanded(cw * 0.3f)); }
-    g.setColour(on.withAlpha(blue ? 0.96f : 0.86f)); g.fillRectList(lit);
+    }
+    g.setImageResamplingQuality(juce::Graphics::lowResamplingQuality);   /* (one dot pixel on one screen pixel) */
+    if (blue) {   /* (the blue's lit dots glow a little into the glass) */
+        const float o = r.getWidth() / (float)DW * 0.35f;
+        g.setOpacity(0.09f);
+        for (auto d : { juce::Point<float>(o, 0), { -o, 0 }, { 0, o }, { 0, -o } }) g.drawImage(dots, r + d, juce::RectanglePlacement::stretchToFit);
+        g.setOpacity(1.0f);
+    }
+    g.drawImage(dots, r, juce::RectanglePlacement::stretchToFit);
     /* (the backlight a little uneven, brighter in the middle) */
     juce::ColourGradient vign(Colour(0x00000000), r.getCentreX(), r.getCentreY(), Colour(0x30000000), r.getX(), r.getY(), true);
     g.setGradientFill(vign); g.fillRect(r);

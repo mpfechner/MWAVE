@@ -32,6 +32,7 @@ int main(int argc, char **argv)
             for (int i = 0; i < (int)secs.size(); i++)
                 if (secs[(size_t)i].area == area) shell.zoom.zoomTo(i);   /* (not on screen: at once) */
         }
+        if (juce::SystemStats::getEnvironmentVariable("PAGE", "") == "matrix") shell.openPage(dr_ui::PG_MDST);
         shell.panel.tick();
         shell.palette.tick();
         auto img = shell.createComponentSnapshot(shell.getLocalBounds(), true, scale);
