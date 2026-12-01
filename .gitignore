@@ -1,0 +1,7 @@
+build/
+build-*/
+tests/out/
+tests/demo
+*.png
+!docs/*.png
+!res/*.png
