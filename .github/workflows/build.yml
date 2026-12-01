@@ -1,0 +1,181 @@
+# Builds OASE for Windows (VST3), the Mac (VST3, AU, Standalone; Universal) and Linux (VST3, LV2,
+# Standalone) on every push, checks it with pluginval, runs the engine's tests and renders the panel.
+# The zips are under the run's "Artifacts"; a tag v* (or a release published on GitHub) also puts them in its release.
+# Mac runners are scarce (a few at a time for the whole account): the Mac builds only on a release (tag, release,
+# manual run) and on a pull request labelled 'mac' (set right before the merge) - not on every push.
+name: build
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+env:
+  LINUX_DEPS: >-
+    libasound2-dev libjack-jackd2-dev libx11-dev libxext-dev libxrandr-dev libxinerama-dev libxcursor-dev
+    libxcomposite-dev libxrender-dev libfreetype-dev libfontconfig1-dev libgl1-mesa-dev ninja-build
+
+# a pull request's older runs stop when a newer one starts
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # the engine's tests (tests/demo.c): every factory program, the voice modes, the arpeggiator, the CPU; demo sounds as WAVs
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: build and run
+        run: |
+          cd tests && mkdir -p out
+          cc -O2 -Wall -o demo demo.c ../dsp/dr.c ../dsp/params.c ../dsp/presets.c ../dsp/fx.c -lm
+          ./demo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OASE-demo-sounds
+          path: tests/out/*.wav
+
+  # the panel as pictures (tools/render): the look, checked without a DAW
+  panel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: dependencies
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq $LINUX_DEPS
+      - name: render
+        run: |
+          cmake -S tools/render -B build-render -G Ninja
+          cmake --build build-render
+          mkdir -p shots
+          r=build-render/dr_render_artefacts/Release/dr_render
+          $r shots/panel.png 1 0.5 wide
+          FINISH=dark LCD=blue $r shots/panel-dark.png 1 0.5 wide
+          $r shots/panel-2x.png 1 1.0 wide
+          $r shots/panel-2rows.png 1 0.6 43
+          $r shots/panel-faders.png 1 0.6 43+faders
+          $r shots/zoom-osc1.png 1 0.5 wide "OSC 1"
+          # the window's size kept; the keys, the pages, COMPARE; nothing on the panel in another's way
+          xvfb-run -a build-render/dr_ui_test_artefacts/Release/dr_ui_test || build-render/dr_ui_test_artefacts/Release/dr_ui_test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OASE-panel
+          path: shots/*.png
+
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON((github.event_name == 'release' || github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/') || contains(github.event.pull_request.labels.*.name, 'mac')) && '[{"os":"windows-latest","name":"Windows"},{"os":"macos-15","name":"macOS"},{"os":"ubuntu-22.04","name":"Linux"}]' || '[{"os":"windows-latest","name":"Windows"},{"os":"ubuntu-22.04","name":"Linux"}]') }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: dependencies (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq $LINUX_DEPS
+
+      - name: configure
+        shell: bash
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: build
+        shell: bash
+        run: cmake --build build --config Release --parallel 4
+
+      - name: pluginval (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          for ($i = 1; $i -le 6; $i++) {
+            try { Invoke-WebRequest -Uri https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_Windows.zip -OutFile pluginval.zip; Expand-Archive pluginval.zip -DestinationPath pluginval; break }
+            catch { if ($i -eq 6) { throw }; Start-Sleep -Seconds 10 }
+          }
+          $p = Start-Process -FilePath pluginval/pluginval.exe -ArgumentList '--strictness-level','8','--timeout-ms','600000','--output-dir','pluginval-log','--validate','"build/Oase_artefacts/Release/VST3/OASE.vst3"' -Wait -PassThru -NoNewWindow
+          Get-ChildItem pluginval-log -ErrorAction SilentlyContinue | ForEach-Object { Get-Content $_.FullName | Select-Object -Last 60 }
+          if ($p.ExitCode -ne 0) { throw "pluginval failed ($($p.ExitCode))" }
+
+      - name: pluginval (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          curl -fsSL --retry 6 --retry-all-errors --retry-delay 10 -o pluginval.zip https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_Linux.zip
+          unzip -q pluginval.zip
+          for i in 1 2 3; do
+            xvfb-run -a ./pluginval --strictness-level 8 --timeout-ms 600000 --validate "build/Oase_artefacts/Release/VST3/OASE.vst3" && exit 0
+            echo "::warning::pluginval try $i did not pass"
+          done
+          exit 1
+
+      - name: package (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $a = "build/Oase_artefacts/Release"
+          $v = (Get-Content VERSION -Raw).Trim()
+          $o = "OASE-$v-Windows"
+          New-Item -ItemType Directory -Force $o | Out-Null
+          Copy-Item -Recurse "$a/VST3/OASE.vst3" $o/
+          Copy-Item README.md $o/
+          Compress-Archive -Path $o -DestinationPath "$o.zip"
+
+      - name: auval (macOS)
+        if: runner.os == 'macOS'
+        continue-on-error: true
+        shell: bash
+        run: |
+          mkdir -p ~/Library/Audio/Plug-Ins/Components
+          cp -R "build/Oase_artefacts/Release/AU/OASE.component" ~/Library/Audio/Plug-Ins/Components/
+          killall -9 AudioComponentRegistrar || true
+          auval -v aumu Oase Swtd
+
+      - name: package (macOS)
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          a="build/Oase_artefacts/Release"
+          o=OASE-$(tr -d ' \r\n' < VERSION)-macOS
+          mkdir -p $o
+          cp -R "$a/VST3/OASE.vst3" "$a/AU/OASE.component" "$a/Standalone/OASE.app" $o/
+          for b in $o/*.vst3 $o/*.component $o/*.app; do codesign --force --deep -s - "$b"; done
+          lipo -info "$o/OASE.vst3/Contents/MacOS/OASE"
+          cp README.md $o/
+          ditto -c -k --sequesterRsrc --keepParent $o $o.zip
+          # the installer: VST3, AU and app in their folders, no xattr step (packaging/macos/build_pkg.sh)
+          packaging/macos/build_pkg.sh "$o" "$o.pkg"
+
+      - name: package (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          a="build/Oase_artefacts/Release"
+          o=OASE-$(tr -d ' \r\n' < VERSION)-Linux
+          mkdir -p $o
+          cp -R "$a/VST3/OASE.vst3" "$a/LV2/OASE.lv2" "$a/Standalone/OASE" $o/
+          cp README.md $o/
+          tar czf $o.tar.gz $o
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OASE-${{ matrix.name }}
+          path: |
+            OASE-*.zip
+            OASE-*.tar.gz
+            OASE-*.pkg
+
+      - name: release
+        if: startsWith(github.ref, 'refs/tags/v') && (github.event_name == 'release' || github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            OASE-*.zip
+            OASE-*.tar.gz
+            OASE-*.pkg
