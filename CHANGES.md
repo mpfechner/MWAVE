@@ -4,6 +4,9 @@ The newest first. To release a new version: raise the number in VERSION and put 
 "## <the new number>". After the merge into main the release is made by itself (auto-release.yml), the
 downloads are built into it, and the website and the Discord post follow.
 
+## Unreleased
+- EFFECTS: the LEDs now show which effects are on (lit = its MIX is up and the effects are on), clearly - before, the open page lit and an effect in use only glowed faintly. The key of the open effect page stays held down.
+
 ## 0.1.0
 First release: a big analog-style polysynth, a desktop instrument without keys.
 Two oscillators per voice: SQR, SAW, TRI and SINE switched in together, pulse width and PWM, semitone, cents, fine, OSC 2 FM, hard or soft sync.

@@ -171,9 +171,13 @@ void Button::paint(juce::Graphics &g)
 {
     auto b = getLocalBounds().toFloat();
     float l = lit ? lit() : 0.0f;
-    shown = l;
+    shown = l; shownLatch = latched && latched();
     if (ledAt.x != 0.0f || ledAt.y != 0.0f) dr_art::led(g, b.getCentre() + ledAt, 4.6f, red ? Colour(0xffff3a24) : LED_ON, l);
-    dr_art::roundKey(g, b.getCentre(), R, down, seed, grey, wear);
+    dr_art::roundKey(g, b.getCentre(), R, down || shownLatch, seed, grey, wear);
+    if (shownLatch) {   /* (held down: sunk deeper, in the shade of its collar) */
+        juce::ColourGradient sh(Colour(0x70000000), b.getCentreX(), b.getCentreY() - R, Colour(0x30000000), b.getCentreX(), b.getCentreY() + R, false);
+        g.setGradientFill(sh); g.fillEllipse(b.getCentreX() - R + 1.0f, b.getCentreY() - R + 1.7f, R * 2 - 2, R * 2 - 2);
+    }
     if (red) {
         /* (STORE: a red cap) */
         g.setColour(Colour(0x90a3140c)); g.fillEllipse(b.getCentreX() - R + 1.5f, b.getCentreY() - R + 1.5f + (down ? 0.7f : 0.0f), R * 2 - 3, R * 2 - 3);
@@ -182,7 +186,7 @@ void Button::paint(juce::Graphics &g)
 bool Button::refresh()
 {
     float l = lit ? lit() : 0.0f;
-    if (std::abs(l - shown) < 0.01f) return false;
+    if (std::abs(l - shown) < 0.01f && (latched && latched()) == shownLatch) return false;
     repaint();
     return true;
 }
