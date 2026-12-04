@@ -4,6 +4,9 @@ The newest first. To release a new version: raise the number in VERSION and put 
 "## <the new number>". After the merge into main the release is made by itself (auto-release.yml), the
 downloads are built into it, and the website and the Discord post follow.
 
+## Unreleased
+- The display now also shows what you turn on a MIDI controller (MIDI learn) or what host automation moves: name and value, just like turning a knob with the mouse.
+
 ## 0.1.0
 First release: a big analog-style polysynth, a desktop instrument without keys.
 Two oscillators per voice: SQR, SAW, TRI and SINE switched in together, pulse width and PWM, semitone, cents, fine, OSC 2 FM, hard or soft sync.

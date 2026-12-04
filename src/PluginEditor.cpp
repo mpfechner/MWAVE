@@ -580,7 +580,7 @@ void Shell::startWrite()
     nameEntry->selectAll();
 }
 
-void Shell::timerCallback() { if (palette.isVisible()) palette.tick(); else panel.tick(); }
+void Shell::timerCallback() { if (int p = watch.poll(proc); p >= 0 && p < DR_NPARAM) touched(p); if (palette.isVisible()) palette.tick(); else panel.tick(); }
 
 /* ----------------------------------------------------------------------------------- editor --- */
 DrEditor::DrEditor(DrProcessor &p) : AudioProcessorEditor(&p), proc(p), shell(p)
