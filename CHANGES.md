@@ -4,6 +4,12 @@ The newest first. To release a new version: raise the number in VERSION and put 
 "## <the new number>". After the merge into main the release is made by itself (auto-release.yml), the
 downloads are built into it, and the website and the Discord post follow.
 
+## 0.1.2
+- EFFECTS: the LEDs now show which effects are on (lit = its MIX is up and the effects are on), clearly - before, the open page lit and an effect in use only glowed faintly. The key of the open effect page stays held down.
+- The display now also shows what you turn on a MIDI controller (MIDI learn) or what host automation moves: name and value, just like turning a knob with the mouse.
+- Fix: Phone remote times out on some Windows PCs. The QR code could carry the address of Windows' Mobile Hotspot instead of your Wi-Fi. The plugin now picks the Wi-Fi first, and a new Network button in the PHONE panel switches to the next address if your PC has several. (Thanks Mywpmusic for the report!)
+- Fix: Fast swipes on the phone remote no longer make a knob jump back and forth on a busy Wi-Fi.
+
 ## 0.1.1
 The display sharp at every window size: its dots sit on whole screen pixels, no more stripes over the text and the lit bars.
 
