@@ -414,8 +414,11 @@ void PanelView::build()
             float bx = x + 55 + 95.0f * (float)k;
             Button *b;
             if (k == 0) b = withParam(button("fx on", bx, y + 112, fx[k], toggle(P_FX_ON), onoff(P_FX_ON), 1), P_FX_ON);
-            else b = button(k == 4 ? "delay fx" : fx[k], bx, y + 112, fx[k], [&S, p = fp[k]] { S.openPage(p); },
-                            [&S, &P, p = fp[k], m = mixp[k]] { return S.page == p ? 1.0f : P.value(m) > 0.001f ? 0.3f : 0.0f; }, 1);
+            else {   /* the LED: that effect is on (its MIX up, the effects on); the key held down: its page is open */
+                b = button(k == 4 ? "delay fx" : fx[k], bx, y + 112, fx[k], [&S, p = fp[k]] { S.openPage(p); },
+                           [&P, m = mixp[k]] { return P.value(m) > 0.001f && P.value(P_FX_ON) > 0.5f ? 1.0f : 0.0f; }, 1);
+                b->latched = [&S, p = fp[k]] { return S.page == p; };
+            }
             b->ledAt = { 0, -27 };
         }
         const juce::Rectangle<float> rib(x + 30, y + 214, 520, 60);

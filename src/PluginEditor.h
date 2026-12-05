@@ -98,6 +98,7 @@ public:
     explicit Button(juce::String name) : name(std::move(name)), seed((juce::uint32)this->name.hashCode()) {}
     std::function<void()> onPress;
     std::function<float()> lit;              /* 0..1 (its own LED) */
+    std::function<bool()> latched;           /* drawn held down (the page it opens is open), if set */
     std::function<int()> param;              /* for the host's menu on a right-click (-1: none) */
     std::function<void(Button &)> onRightClick;
     void paint(juce::Graphics &) override;
@@ -109,6 +110,7 @@ public:
     bool down = false, grey = false, red = false;
     juce::Point<float> ledAt { 0, -30 };     /* its LED, from its centre (0, 0: none) */
     float shown = -1;
+    bool shownLatch = false;
     juce::uint32 seed;
     float wear = 0.3f;
     static constexpr float R = 15.0f;
