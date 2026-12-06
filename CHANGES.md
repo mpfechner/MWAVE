@@ -4,6 +4,9 @@ The newest first. To release a new version: raise the number in VERSION and put 
 "## <the new number>". After the merge into main the release is made by itself (auto-release.yml), the
 downloads are built into it, and the website and the Discord post follow.
 
+## Unreleased
+- Tests: the amp envelope's longest release is checked on every build. <!-- no-announce -->
+
 ## 0.1.2
 - EFFECTS: the LEDs now show which effects are on (lit = its MIX is up and the effects are on), clearly - before, the open page lit and an effect in use only glowed faintly. The key of the open effect page stays held down.
 - The display now also shows what you turn on a MIDI controller (MIDI learn) or what host automation moves: name and value, just like turning a knob with the mouse.
