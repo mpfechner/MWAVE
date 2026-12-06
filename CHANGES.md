@@ -19,6 +19,9 @@ the Discord post follow.
 ## 0.1.1
 The display sharp at every window size: its dots sit on whole screen pixels, no more stripes over the text and the lit bars.
 
+## Unreleased
+- Fix: your own patches stay selected. After WRITE (or loading one of yours) the panel no longer jumps back to the last factory patch, and a project or DAW preset now remembers which patch was open, yours included (Cubase). (Thanks for the reports on Discord!)
+
 ## 0.1.0
 First release: a big analog-style polysynth, a desktop instrument without keys.
 Two oscillators per voice: SQR, SAW, TRI and SINE switched in together, pulse width and PWM, semitone, cents, fine, OSC 2 FM, hard or soft sync.
