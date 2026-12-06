@@ -139,5 +139,19 @@ int main(int argc, char **argv)
     printf("\nworst cpu %.1f %% of one core (16 voices)\n%s\n", worst, fails ? "SOME TESTS FAILED" : "all tests passed");
     dr_free(u);
     free(l); free(r);
+    /* the amp envelope's RELEASE all the way up: the note still sounds a second after the key (a release cut short
+       was a bug in SUPER GEMEIN - this keeps it from coming back) */
+    {
+        dr_t *w = dr_new(SR); load(w, 0);
+        dr_param(w, P_E3_S, 1.0f); dr_param(w, P_E3_R1, 1.0f); dr_param(w, P_E3_R2L, 1.0f); dr_param(w, P_E3_R2, 1.0f);
+        static float l[SR], r[SR];
+        dr_render(w, l, r, SR / 10); dr_note_on(w, 60, 0.8f); dr_render(w, l, r, SR / 2); dr_note_off(w, 60);
+        dr_render(w, l, r, SR); dr_render(w, l, r, SR / 10);
+        double s2 = 0; for (int k = 0; k < SR / 10; k++) s2 += l[k] * l[k] + r[k] * r[k];
+        double rms = sqrt(s2 / (SR / 5));
+        printf("release max: %.4f rms a second after the key\n", rms);
+        CHECK(rms > 0.001, "AMP ENV RELEASE at max: silent a second after the key (%.5f)", rms);
+        dr_free(w);
+    }
     return fails ? 1 : 0;
 }
