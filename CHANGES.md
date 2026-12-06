@@ -5,6 +5,8 @@ into main the release is made by itself (auto-release.yml), the downloads are bu
 the Discord post follow.
 
 ## Unreleased
+
+## 0.1.3
 - Fix: your own patches stay selected. After WRITE (or loading one of yours) the panel no longer jumps back to the last factory patch, and a project or DAW preset now remembers which patch was open, yours included (Cubase). (Thanks for the reports on Discord!)
 - The release now follows each merge by itself (as in the other plugins). <!-- no-announce -->
 - Tests: the amp envelope's longest release is checked on every build. <!-- no-announce -->
