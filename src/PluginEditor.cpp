@@ -283,7 +283,7 @@ bool Lcd::refresh()
     auto &sh = shell;
     auto &P = sh.proc;
     juce::uint32 now = juce::Time::getMillisecondCounter();
-    juce::String k = juce::String((int)sh.page) + "|" + juce::String(P.getCurrentProgram()) + "|" + (P.edited() ? "*" : "") + (P.comparing ? "C" : "")
+    juce::String k = juce::String((int)sh.page) + "|" + juce::String(P.currentPatch()) + "|" + (P.edited() ? "*" : "") + (P.comparing ? "C" : "")
                    + "|" + juce::String(P.uiLcd.load());
     for (int i = 0; i < 8; i++) { int p = sh.softParam(i); k << "|" << (p >= 0 ? juce::String(P.value(p), 3) : "-"); }
     if (sh.message.isNotEmpty() && now - sh.messageAt < 2000) k << "|m" << sh.message << sh.message2;
@@ -300,7 +300,7 @@ void Lcd::paint(juce::Graphics &g)
     auto &P = sh.proc;
     juce::uint32 now = juce::Time::getMillisecondCounter();
     Dots D;
-    const int prog = P.getCurrentProgram();
+    const int prog = P.currentPatch();
     /* the head: the page's tab, the program's number, its state */
     D.fill(0, 0, DW, 10);
     D.text(3, 1, sh.page == PG_GLOBAL ? juce::String("PROGRAM") : sh.pageTitle().toUpperCase(), 1, true);
@@ -541,7 +541,7 @@ void Shell::choosePatch(juce::Component *near)
     juce::PopupMenu m;
     juce::StringArray cats;
     for (int i = 0; i < DR_NPRESETS; i++) cats.addIfNotAlreadyThere(DR_PRESETS[i].category);
-    int cur = proc.getCurrentProgram();
+    int cur = proc.currentPatch();
     for (auto &c : cats) {
         juce::PopupMenu sub;
         for (int i = 0; i < DR_NPRESETS; i++)
@@ -560,15 +560,15 @@ void Shell::choosePatch(juce::Component *near)
     m.showMenuAsync(juce::PopupMenu::Options().withTargetComponent(near), [self](int r) {
         if (self == nullptr || r <= 0) return;
         if (r == 10001) { DrProcessor::presetFolder().createDirectory(); DrProcessor::presetFolder().startAsProcess(); return; }
-        self->proc.setCurrentProgram(r - 1);
+        self->proc.loadPatch(r - 1);
         self->lastTouched = -1;
     });
 }
 
 void Shell::stepPatch(int d)
 {
-    int n = proc.getNumPrograms();
-    proc.setCurrentProgram(((proc.getCurrentProgram() + d) % n + n) % n);
+    int n = proc.numPatches();
+    proc.loadPatch(((proc.currentPatch() + d) % n + n) % n);
     lastTouched = -1;
 }
 
@@ -596,7 +596,7 @@ void Shell::startWrite()
     }
     auto b = getLocalArea(&panel.lcd, panel.lcd.getLocalBounds());
     nameEntry->setBounds(juce::Rectangle<int>(b.getX(), b.getBottom() + 14, b.getWidth(), 76).constrainedWithin(getLocalBounds()));
-    juce::String nm = proc.getProgramName(proc.getCurrentProgram());
+    juce::String nm = proc.getProgramName(proc.currentPatch());
     nameEntry->setText(nm == "INIT PROGRAM" ? "" : nm, false);
     nameEntry->setVisible(true);
     nameEntry->toFront(true);

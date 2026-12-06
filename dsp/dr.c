@@ -72,6 +72,9 @@ struct dr {
     double last_ppq; int was_playing;
     dr_fx_t fx;
     float out_level, overload_t;
+    unsigned char kcount[16 * 128];   /* how often a key is down: a DAW may start a note again before ending it */
+    unsigned kagain[16 * 128];   /* when it came again (the old note-off follows at once, in a DAW) */
+    unsigned keyclock;
 };
 
 /* ----------------------------------------------------------------------------------- helpers --- */
@@ -810,16 +813,17 @@ static void arp_key(dr_t *s, int note, float vel, int on)
 }
 
 /* ------------------------------------------------------------------------------------ input --- */
-void dr_note_on_ch(dr_t *s, int chn, int note, float vel)
+static void dr_note_off_ch_k(dr_t *s, int chn, int note);
+static void dr_note_on_ch_k(dr_t *s, int chn, int note, float vel)
 {
-    if (vel <= 0.0f) { dr_note_off_ch(s, chn, note); return; }
+    if (vel <= 0.0f) { dr_note_off_ch_k(s, chn, note); return; }
     note &= 127;
     vel = clampf(vel, 0.0f, 1.0f);
     if (ch(s, P_ARP_ON)) { arp_key(s, note, vel, 1); return; }
     stack_add(s, chn, note, vel);
     play_on(s, chn, note, vel);
 }
-void dr_note_off_ch(dr_t *s, int chn, int note)
+static void dr_note_off_ch_k(dr_t *s, int chn, int note)
 {
     note &= 127;
     if (ch(s, P_ARP_ON)) { arp_key(s, note, 0, 0); return; }
@@ -859,6 +863,7 @@ void dr_sustain(dr_t *s, int on)
 }
 void dr_all_off(dr_t *s)
 {
+    memset(s->kcount, 0, sizeof s->kcount);
     for (int i = 0; i < DR_MAXVOICE; i++) {
         s->vo[i].on = 0; s->vo[i].gate = 0;
         for (int e = 0; e < 3; e++) { s->vo[i].env[e].stage = 0; s->vo[i].env[e].lvl = 0; }
@@ -872,6 +877,7 @@ void dr_all_off(dr_t *s)
 /* ---------------------------------------------------------------------------------- render --- */
 void dr_render(dr_t *s, float *l, float *r, int n)
 {
+    s->keyclock += (unsigned)n;
     int pos = 0;
     while (pos < n) {
         int m = n - pos < CHUNK ? n - pos : CHUNK;
@@ -909,4 +915,22 @@ float dr_env_now(const dr_t *s, int e)
     const voice_t *v = &s->vo[s->newest];
     if (e < 0 || e > 2 || !v->on) return 0.0f;
     return v->env[e].lvl;
+}
+
+/* the same note again before its end (a DAW's next chord sharing a note, its note-on before the old note-off): the key
+   counts twice, and the old note-off does not cut the new note (in the arpeggio or a voice) */
+void dr_note_on_ch(dr_t *s, int chn, int note, float vel)
+{
+    if (vel <= 0.0f) { dr_note_off_ch(s, chn, note); return; }
+    int k_ = ((chn) & 15) * 128 + ((note) & 127);
+    if (s->kcount[k_] > 0) s->kagain[k_] = s->keyclock;
+    if (s->kcount[k_] < 255) s->kcount[k_]++;
+    dr_note_on_ch_k(s, chn, note, vel);
+}
+void dr_note_off_ch(dr_t *s, int chn, int note)
+{
+    int k_ = ((chn) & 15) * 128 + ((note) & 127);
+    if (s->kcount[k_] > 1 && s->keyclock - s->kagain[k_] < 1024u) { s->kcount[k_]--; return; }
+    s->kcount[k_] = 0;
+    dr_note_off_ch_k(s, chn, note);
 }
