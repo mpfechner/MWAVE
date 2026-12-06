@@ -5,6 +5,7 @@ The newest first. To release a new version: raise the number in VERSION and put 
 downloads are built into it, and the website and the Discord post follow.
 
 ## Unreleased
+- Type a value: Cmd-click (Ctrl-click on Windows/Linux) a knob or fader, type the number (units as shown: k, Hz, ms, s ...) or a switch's setting, Enter. Esc or a click elsewhere closes the box.
 - Tests: the amp envelope's longest release is checked on every build. <!-- no-announce -->
 
 ## 0.1.2
