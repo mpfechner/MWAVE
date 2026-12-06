@@ -1,8 +1,11 @@
 # OASE – changes
 
-The newest first. To release a new version: raise the number in VERSION and put its notes here under
-"## <the new number>". After the merge into main the release is made by itself (auto-release.yml), the
-downloads are built into it, and the website and the Discord post follow.
+The newest first. Pull requests write their notes under "## Unreleased" and leave VERSION alone: after the merge
+into main the release is made by itself (auto-release.yml), the downloads are built into it, and the website and
+the Discord post follow.
+
+## Unreleased
+- The release now follows each merge by itself (as in the other plugins). <!-- no-announce -->
 
 ## Unreleased
 - Tests: the amp envelope's longest release is checked on every build. <!-- no-announce -->
