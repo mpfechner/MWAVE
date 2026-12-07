@@ -153,5 +153,43 @@ int main(int argc, char **argv)
         CHECK(rms > 0.001, "AMP ENV RELEASE at max: silent a second after the key (%.5f)", rms);
         dr_free(w);
     }
+    /* a patch change while keys are held: letting go ends every note (a bug SCH1T had - Phillix, Discord). Compared
+       with the same keys on the new patch alone, so a patch that rings on by design does not count */
+    {
+        static float hl[1024], hr[1024], hv[DR_NPARAM];
+        for (int k = 0; k < DR_NPRESETS; k++) {
+            int k2 = (k + 1) % DR_NPRESETS;
+            double res[2];
+            for (int pass = 0; pass < 2; pass++) {
+                dr_t *w = dr_new(SR);
+                dr_preset_values(pass ? k2 : k, hv);
+                for (int i = 0; i < DR_NPARAM; i++) dr_param(w, i, hv[i]);
+                double s2 = 0;
+                int total = SR / 10 + (pass ? 0 : SR / 10) + SR / 20 + SR * 12 + SR / 10;
+                for (int t = 0, step = 0; t < total; step++) {
+                    if (step == 0) { int M = SR / 10; while (M > 0) { int m = M > 1024 ? 1024 : M; dr_render(w, hl, hr, m); M -= m; t += m; } continue; }
+                    if (step == 1) { dr_note_on(w, 60, 0.8f); dr_note_on(w, 64, 0.8f); int M = SR / 10; while (M > 0) { int m = M > 1024 ? 1024 : M; dr_render(w, hl, hr, m); M -= m; t += m; } continue; }
+                    if (step == 2) {
+                        if (!pass) { dr_preset_values(k2, hv); for (int i = 0; i < DR_NPARAM; i++) dr_param(w, i, hv[i]); }
+                        int M = SR / 20; while (M > 0) { int m = M > 1024 ? 1024 : M; dr_render(w, hl, hr, m); M -= m; t += m; }
+                        dr_note_off(w, 60); dr_note_off(w, 64);
+                        continue;
+                    }
+                    int m = total - t > 1024 ? 1024 : total - t;
+                    dr_render(w, hl, hr, m);
+                    t += m;
+                    if (t > total - SR / 10)
+                        for (int i = 0; i < m; i++) s2 += (double)hl[i] * hl[i] + (double)hr[i] * hr[i];
+                }
+                res[pass] = sqrt(s2 / (SR / 5));
+                dr_free(w);
+            }
+            double a = res[0], b = res[1];
+            char what[160];
+            snprintf(what, sizeof what, "patch %d -> %d while keys are held: %.5f rms 12 s after the keys (%.5f without the change)", k, k2, a, b);
+            if (a > b * 2.0 + 1e-4) printf("FAIL held %s\n", what);
+            CHECK(a <= b * 2.0 + 1e-4, "%s", what);
+        }
+    }
     return fails ? 1 : 0;
 }
