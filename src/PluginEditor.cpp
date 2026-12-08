@@ -403,8 +403,65 @@ void Lcd::paint(juce::Graphics &g)
     /* (the backlight a little uneven, brighter in the middle) */
     juce::ColourGradient vign(Colour(0x00000000), r.getCentreX(), r.getCentreY(), Colour(0x30000000), r.getX(), r.getY(), true);
     g.setGradientFill(vign); g.fillRect(r);
-    dr_art::vfdGlass(g, r);
-    dr_art::glassScratch(g, { r.getX() + r.getWidth() * 0.1f, r.getBottom() - 6 }, { r.getX() + r.getWidth() * 0.28f, r.getY() + 9 }, 0.35f, 0x5A11u);
+    /* the glass over it (as on F1VE / PROBLEM 6): the room's window far out of focus, the softbox's wide soft band from
+       the top left, the top a touch brighter, its lip lit, its foot in the bezel's shadow; a little dust, mostly at the edges */
+    {
+        juce::Graphics::ScopedSaveState gs(g);
+        g.reduceClipRegion(r.toNearestInt());
+        const float gw = r.getWidth(), gh = r.getHeight();
+        {
+            const float cx = r.getX() + gw * 0.78f, cy = r.getY() + gh * 0.05f;
+            juce::ColourGradient win(Colour(0xffe6efff).withAlpha(0.08f), cx, cy, Colour(0xffe6efff).withAlpha(0.0f), cx + gw * 0.28f, cy, true);
+            win.addColour(0.45, Colour(0xffe6efff).withAlpha(0.04f));
+            g.setGradientFill(win);
+            g.fillEllipse(juce::Rectangle<float>(gw * 0.56f, gh * 0.9f).withCentre({ cx, cy }));
+        }
+        {
+            juce::Graphics::ScopedSaveState s2(g);
+            g.addTransform(juce::AffineTransform::shear(-0.55f, 0.0f).translated(gh * 0.55f * 0.5f + r.getY() * 0.55f, 0.0f));
+            const float bx = r.getX() + gw * 0.28f, bw = gw * 0.32f;
+            juce::ColourGradient band(juce::Colours::white.withAlpha(0.0f), bx - bw * 0.5f, 0.0f, juce::Colours::white.withAlpha(0.0f), bx + bw * 0.5f, 0.0f, false);
+            band.addColour(0.30, juce::Colours::white.withAlpha(0.025f));
+            band.addColour(0.50, juce::Colours::white.withAlpha(0.065f));
+            band.addColour(0.70, juce::Colours::white.withAlpha(0.025f));
+            g.setGradientFill(band);
+            g.fillRect(juce::Rectangle<float>(bx - bw * 0.5f, r.getY(), bw, gh));
+        }
+        g.setGradientFill(juce::ColourGradient(juce::Colours::white.withAlpha(0.06f), 0.0f, r.getY(), juce::Colours::transparentWhite, 0.0f, r.getY() + gh * 0.5f, false));
+        g.fillRect(r);
+        g.setColour(juce::Colours::white.withAlpha(0.14f));
+        g.drawHorizontalLine((int)r.getY() + 1, r.getX() + 2.0f, r.getRight() - 2.0f);
+        g.setGradientFill(juce::ColourGradient(juce::Colours::black.withAlpha(0.35f), 0.0f, r.getBottom(), juce::Colours::transparentBlack, 0.0f, r.getBottom() - 4.0f, false));
+        g.fillRect(r.withTop(r.getBottom() - 4.0f));
+        {   /* the studio's ceiling lamp, seen in the glass: a round shade far out of focus up on the left - a soft warm
+               core, a wide halo, and the faint ghost the glass's back face throws a little lower */
+            const float lx = r.getX() + gw * 0.20f, ly = r.getY() + gh * 0.16f, lr = gh * 0.30f;
+            juce::ColourGradient halo(Colour(0xfffff3df).withAlpha(0.22f), lx, ly, Colour(0xfffff3df).withAlpha(0.0f), lx + lr * 2.2f, ly, true);
+            halo.addColour(0.35, Colour(0xfffff3df).withAlpha(0.09f));
+            g.setGradientFill(halo);
+            g.fillEllipse(juce::Rectangle<float>(lr * 4.4f, lr * 3.4f).withCentre({ lx, ly }));
+            juce::ColourGradient core(Colour(0xffffffff).withAlpha(0.62f), lx, ly, Colour(0xfffffaf0).withAlpha(0.0f), lx + lr, ly, true);
+            core.addColour(0.30, Colour(0xfffffaf0).withAlpha(0.42f));
+            core.addColour(0.65, Colour(0xfffffaf0).withAlpha(0.14f));
+            g.setGradientFill(core);
+            g.fillEllipse(juce::Rectangle<float>(lr * 2.0f, lr * 1.55f).withCentre({ lx, ly }));
+            juce::ColourGradient ghost(Colour(0xfffff3df).withAlpha(0.10f), lx + lr * 0.25f, ly + lr * 0.5f, Colour(0x00fff3df), lx + lr * 0.25f + lr * 0.8f, ly + lr * 0.5f, true);
+            g.setGradientFill(ghost);
+            g.fillEllipse(juce::Rectangle<float>(lr * 1.6f, lr * 1.2f).withCentre({ lx + lr * 0.25f, ly + lr * 0.5f }));
+        }
+        juce::Random rnd(4711);
+        const float gk = juce::jmax(1.0f, gw / 320.0f);
+        for (int i = 0; i < 110; i++) {
+            const float x = r.getX() + rnd.nextFloat() * gw, y = r.getY() + rnd.nextFloat() * gh;
+            const float edge = juce::jmin(juce::jmin(x - r.getX(), r.getRight() - x), juce::jmin(y - r.getY(), r.getBottom() - y));
+            if (edge > 18.0f * gk && rnd.nextFloat() < 0.45f) continue;
+            /* (dust near the lamp's reflection catches its light) */
+            const float lit = juce::jmax(0.0f, 1.0f - juce::Point<float>(x, y).getDistanceFrom({ r.getX() + gw * 0.20f, r.getY() + gh * 0.16f }) / (gh * 0.8f));
+            const float s = (rnd.nextFloat() < 0.9f ? 0.6f + rnd.nextFloat() * 0.6f : 1.3f + rnd.nextFloat() * 0.8f) * juce::jmin(gk, 1.6f);
+            g.setColour(juce::Colours::white.withAlpha(0.16f + rnd.nextFloat() * 0.18f + 0.3f * lit));
+            g.fillEllipse(x, y, s, s * (0.7f + rnd.nextFloat() * 0.5f));
+        }
+    }
 }
 
 int Lcd::cellAt(juce::Point<int> p, int &row) const
@@ -742,7 +799,9 @@ DrEditor::~DrEditor() { DrProcessor::rememberUi(proc.uiScale.load(), proc.uiScal
 
 void DrEditor::resized()
 {
-    help.place(0.5f, 0.03f, 0.011f);
+    /* the help key: over the panel's top middle; on the fader page left of PANEL, clear of the display */
+    if (shell.paletteOpen()) help.place(0.925f, 0.038f, 0.011f);
+    else help.place(0.5f, 0.03f, 0.011f);
     float s = (float)getWidth() / (float)shell.layoutW();
     shell.setTransform(juce::AffineTransform::scale(s));
     if (ready) proc.uiScaleCompact.store(s);

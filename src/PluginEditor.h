@@ -282,7 +282,7 @@ public:
     void paint(juce::Graphics &) override;
     void mouseDown(const juce::MouseEvent &) override;
     juce::StringArray names;
-    static constexpr float ROW = 21.0f;
+    static constexpr float ROW = 27.0f;
 };
 
 class PSelect : public Control

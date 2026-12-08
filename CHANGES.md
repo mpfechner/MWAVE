@@ -5,6 +5,8 @@ into main the release is made by itself (auto-release.yml), the downloads are bu
 the Discord post follow.
 
 ## Unreleased
+- Fader page tidied up: the display sits big in the first row (as large as on the panel), the LED switches stacked in pairs, longer faders, larger print; the help key no longer covers the display
+- The display behind glass: a soft reflection of the studio's ceiling lamp and a little dust; every fader cap sits and wears a little differently; light wear and dust over the whole surface
 
 ## 0.2.1
 - Panel light: a softbox up on the left - soft shadows falling down to the right, no longer cut off under the big knobs; the knob names sit a little lower; more room at the bottom of the CONTROL section; the swtdr34mz tag now sits over the EFFECTS
