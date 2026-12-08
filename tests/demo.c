@@ -153,6 +153,85 @@ int main(int argc, char **argv)
         CHECK(rms > 0.001, "AMP ENV RELEASE at max: silent a second after the key (%.5f)", rms);
         dr_free(w);
     }
+    #define NOTE(n_) dr_note_on(w, n_, 0.9f)
+    /* crackle and NaN check (as pluginval does): every parameter at random, presets and automation; a NaN fails */
+    {
+        unsigned seed = 0x1234567u;
+        #define RNDU() (seed = seed * 1664525u + 1013904223u, (float)(seed >> 8) / 16777216.0f)
+        #define RNDV(p_) (dr_param_info(p_)->count > 1 ? (float)(int)(RNDU() * dr_param_info(p_)->count * 0.999f) : RNDU())
+        int nanAt = -1;
+        static float fl[64], fr[64], pv[DR_NPARAM];
+        for (int it = 0; it < 120; it++) {
+            dr_t *w = dr_new(48000.0f);
+            dr_preset_values(it % DR_NPRESETS, pv);
+            for (int i = 0; i < DR_NPARAM; i++) dr_param(w, i, it >= 30 ? RNDV(i) : pv[i]);
+            NOTE(48); NOTE(55); NOTE(60); NOTE(64);
+            for (int b = 0; b < 48000 / 64; b++) {
+                if (b > 100 && (b % 4) == 0) { int k = (int)(RNDU() * DR_NPARAM) % DR_NPARAM; dr_param(w, k, RNDV(k)); }
+                dr_render(w, fl, fr, 64);
+                for (int i = 0; i < 64; i++)
+                    if ((!isfinite(fl[i]) || !isfinite(fr[i])) && nanAt < 0) nanAt = it;
+            }
+            dr_free(w);
+        }
+        if (nanAt >= 0) { printf("FAIL: fuzz: NaN or infinity (run %d)\n", nanAt); fails++; }
+        #undef RNDU
+        #undef RNDV
+    }
+    /* clicks: a switch while a chord sounds (a wave, the effects in and out, a cutoff jump). Measured as the hiss of
+       the change (the 2nd difference's energy in 1.3 ms windows) in its first 15 ms against the sound's usual (the
+       brighter of before and after, or a quarter of its loudest burst before) - a click stands out */
+    {
+        struct { const char *what; int p; float from, to; } evs[] = {
+            {"DIST DRIVE", P_DST_DRIVE, 0.0f, 1.0f},
+            {"PH_MIX IN", P_PH_MIX, 0.0f, 0.8f},
+            {"PH_MIX OUT", P_PH_MIX, 0.8f, 0.0f},
+            {"CH_MIX IN", P_CH_MIX, 0.0f, 0.8f},
+            {"CH_MIX OUT", P_CH_MIX, 0.8f, 0.0f},
+            {"DL_MIX IN", P_DL_MIX, 0.0f, 0.8f},
+            {"DL_MIX OUT", P_DL_MIX, 0.8f, 0.0f},
+            {"RV_MIX IN", P_RV_MIX, 0.0f, 0.8f},
+            {"RV_MIX OUT", P_RV_MIX, 0.8f, 0.0f},
+            {"FX_ON ON", P_FX_ON, 0.0f, 1.0f},
+            {"FX_ON OFF", P_FX_ON, 1.0f, 0.0f}
+        };
+        static float cl[48000], cr[48000], pv[DR_NPARAM];
+        float worst = 0.0f;
+        const char *worstWhat = "";
+        for (unsigned e = 0; e < sizeof evs / sizeof evs[0]; e++) {
+            dr_t *w = dr_new(48000.0f);
+            dr_preset_values(0, pv);
+            pv[evs[e].p] = evs[e].from;
+            for (int i = 0; i < DR_NPARAM; i++) dr_param(w, i, pv[i]);
+            NOTE(48); NOTE(55); NOTE(60);
+            const int W = 64;
+            #define HF(w_) ({ double s_ = 0; for (int i_ = (w_) * W + 2; i_ < ((w_) + 1) * W; i_++) { float a_ = cl[i_] - 2 * cl[i_ - 1] + cl[i_ - 2], b_ = cr[i_] - 2 * cr[i_ - 1] + cr[i_ - 2]; s_ += a_ * a_ + b_ * b_; } s_; })
+            for (int k = 0; k < 24000; k += 1000) dr_render(w, cl, cr, 1000);
+            dr_render(w, cl, cr, 1777);
+            double bef[64]; int nb = 0;
+            for (int q = 0; q < 1777 / W; q++) bef[nb++] = HF(q);
+            dr_param(w, evs[e].p, evs[e].to);
+            dr_render(w, cl, cr, 4800);
+            double burst = 0, aft[64]; int na = 0;
+            for (int q = 0; q < 720 / W + 1; q++) if (HF(q) > burst) burst = HF(q);
+            for (int q = 1440 / W; q < 3840 / W; q++) aft[na++] = HF(q);
+            #undef HF
+            /* the medians */
+            for (int i = 0; i < nb; i++) for (int j = i + 1; j < nb; j++) if (bef[j] < bef[i]) { double t = bef[i]; bef[i] = bef[j]; bef[j] = t; }
+            for (int i = 0; i < na; i++) for (int j = i + 1; j < na; j++) if (aft[j] < aft[i]) { double t = aft[i]; aft[i] = aft[j]; aft[j] = t; }
+            double usual = (bef[nb / 2] > aft[na / 2] ? bef[nb / 2] : aft[na / 2]) + 1e-9;
+            if (bef[nb - 1] / 4 > usual) usual = bef[nb - 1] / 4;
+            if (aft[na - 1] / 4 > usual) usual = aft[na - 1] / 4;   /* (a driven wave's own edges, after) */   /* (a sharp low wave has a burst every period: a click must stand out of those) */
+            float ratio = (float)(burst / usual);
+            printf("  click %-16s %.1f x\n", evs[e].what, ratio);
+            if (ratio > worst) { worst = ratio; worstWhat = evs[e].what; }
+            dr_free(w);
+        }
+        printf("  clicks: worst %s %.1f x the sound's usual hiss\n", worstWhat, worst);
+        if (worst >= 20.0f) { printf("FAIL: a click: %s, %.1f x the sound's usual hiss\n", worstWhat, worst); fails++; }
+    }
+    #undef NOTE
+
     /* a patch change while keys are held: letting go ends every note (a bug SCH1T had - Phillix, Discord). Compared
        with the same keys on the new patch alone, so a patch that rings on by design does not count */
     {

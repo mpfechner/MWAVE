@@ -167,7 +167,17 @@ static inline float tap(const float *b, int n, int w, float d)
 static void chorus_run(dr_fx_t *f, const float *pv, float *l, float *r, int n)
 {
     float mix = pv[P_CH_MIX];
-    if (mix <= 0.0001f && f->cmix_s <= 0.0001f) { f->cmix_s = 0; return; }
+    if (mix <= 0.0001f && f->cmix_s <= 0.0001f) {
+        /* out: its line still takes the sound, so it comes back in from the sound, not from silence (no click) */
+        f->cmix_s = 0;
+        f->cfb[0] = f->cfb[1] = 0;
+        for (int i = 0; i < n; i++) {
+            f->cb[0][f->cbw] = l[i];
+            f->cb[1][f->cbw] = r[i];
+            f->cbw = (f->cbw + 1) & (f->cbn - 1);
+        }
+        return;
+    }
     const int mode = (int)lrintf(pv[P_CH_MODE]);
     const float sr = f->sr, rate = 0.03f * powf(250.0f, pv[P_CH_RATE]), depth = pv[P_CH_DEPTH];
     float fb = bip(pv[P_CH_FB]);
