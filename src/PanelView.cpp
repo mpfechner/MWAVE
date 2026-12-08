@@ -102,7 +102,7 @@ Knob *PanelView::knob(std::function<int()> t, const juce::String &label, float x
     k->reseed((juce::uint32)label.hashCode() * 2654435761u ^ (juce::uint32)(x * 73.0f) * 19349663u ^ (juce::uint32)(y * 31.0f));
     dots.push_back({ { { x, y }, c2(x, y) }, d * 0.5f + 11.0f, centreDot, ink });
     wearAt.push_back({ { { x, y }, c2(x, y) }, k->wear, d * 0.5f });
-    if (label.isNotEmpty()) text(x, y + d * 0.5f + 30.0f + labelDy, label, LS, ink, 1, true, d + 56.0f);
+    if (label.isNotEmpty()) text(x, y + d * 0.5f + 40.0f + labelDy, label, LS, ink, 1, true, d + 56.0f);
     return k;
 }
 
@@ -266,23 +266,23 @@ void PanelView::build()
         withParam(button("hold", x + 62, Y0 + 345, "hold", toggle(P_ARP_HOLD), onoff(P_ARP_HOLD), 3), P_ARP_HOLD)->ledAt = { 0, -27 };
         button("view", x + 338, Y0 + 250, "view", [&S] { S.openPage(PG_ARP); }, isPage(PG_ARP), 3)->ledAt = { 0, -27 };
         withParam(button("sync", x + 338, Y0 + 345, "host", toggle(P_ARP_SYNC), onoff(P_ARP_SYNC), 3), P_ARP_SYNC)->ledAt = { 0, -27 };
-        line(x + 20, Y0 + 420, x + w - 20, Y0 + 420, 1.2f, 3);
+        line(x + 20, Y0 + 410, x + w - 20, Y0 + 410, 1.2f, 3);
 
         /* MASTER */
-        tab(x + 200, Y0 + 450, "MASTER", 3);
-        knob(fixed(P_VOLUME), "volume", x + 115, Y0 + 535, 76, false, 3);
-        knob(fixed(P_TUNE), "tune", x + 290, Y0 + 535, KM, true, 3);
-        line(x + 20, Y0 + 620, x + w - 20, Y0 + 620, 1.2f, 3);
+        tab(x + 200, Y0 + 438, "MASTER", 3);
+        knob(fixed(P_VOLUME), "volume", x + 115, Y0 + 518, 76, false, 3);
+        knob(fixed(P_TUNE), "tune", x + 290, Y0 + 518, KM, true, 3);
+        line(x + 20, Y0 + 612, x + w - 20, Y0 + 612, 1.2f, 3);
 
         /* KBD MODE, PORTAMENTO */
-        tab(x + 105, Y0 + 650, "KBD MODE", 3);
-        tab(x + 300, Y0 + 650, "PORTA", 3);
-        withParam(button("kbd", x + 50, Y0 + 720, "", cycle(P_KBD_MODE), [] { return 0.0f; }, 3), P_KBD_MODE)->ledAt = {};
-        ledsInk(leds(fixed(P_KBD_MODE), { "poly", "mono", "unison" }, x + 80, Y0 + 690, false, 30.0f, 3), 3);
-        knob(fixed(P_UNI_DETUNE), "detune", x + 105, Y0 + 840, KS, false, 3, -6.0f);
-        knob(fixed(P_PORTA_TIME), "time", x + 300, Y0 + 745, KM, false, 3);
-        withParam(button("porta", x + 250, Y0 + 850, "on", toggle(P_PORTA_ON), onoff(P_PORTA_ON), 3, 0), P_PORTA_ON)->ledAt = { 0, -26 };
-        withParam(button("legato", x + 350, Y0 + 850, "legato", cycle(P_PORTA_MODE), [&P] { return P.value(P_PORTA_MODE) > 0.5f ? 1.0f : 0.0f; }, 3, 0), P_PORTA_MODE)->ledAt = { 0, -26 };
+        tab(x + 105, Y0 + 640, "KBD MODE", 3);
+        tab(x + 300, Y0 + 640, "PORTA", 3);
+        withParam(button("kbd", x + 50, Y0 + 708, "", cycle(P_KBD_MODE), [] { return 0.0f; }, 3), P_KBD_MODE)->ledAt = {};
+        ledsInk(leds(fixed(P_KBD_MODE), { "poly", "mono", "unison" }, x + 80, Y0 + 678, false, 30.0f, 3), 3);
+        knob(fixed(P_UNI_DETUNE), "detune", x + 105, Y0 + 806, KS, false, 3, -6.0f);
+        knob(fixed(P_PORTA_TIME), "time", x + 300, Y0 + 730, KM, false, 3);
+        withParam(button("porta", x + 250, Y0 + 812, "on", toggle(P_PORTA_ON), onoff(P_PORTA_ON), 3, 0), P_PORTA_ON)->ledAt = { 0, -26 };
+        withParam(button("legato", x + 350, Y0 + 812, "legato", cycle(P_PORTA_MODE), [&P] { return P.value(P_PORTA_MODE) > 0.5f ? 1.0f : 0.0f; }, 3, 0), P_PORTA_MODE)->ledAt = { 0, -26 };
     }
 
     /* ================================================================ LFOs */
@@ -407,7 +407,7 @@ void PanelView::build()
         text(rib.getX() + 4, rib.getY() - 8, "ribbon", LS - 2.0f, 0, 0);
         button("hold", 2730.0f, Y_RIB + 35.0f, "hold", [rb] { rb->hold = !rb->hold; if (!rb->hold) rb->setValue(0.0f); }, [rb] { return rb->hold ? 1.0f : 0.0f; }, 0)->ledAt = { 0, -27 };
         /* the brand: over two dunes */
-        brandR = { { 1930.0f, 1040.0f, 900.0f, 330.0f }, { 1930.0f, 1040.0f, 900.0f, 330.0f } };
+        brandR = { { 2050.0f, 1090.0f, 660.0f, 242.0f }, { 2050.0f, 1090.0f, 660.0f, 242.0f } };   /* (smaller: it should not shout) */
     }
 
     /* ================================================================ FILTER 1, FILTER 2 (from here: under the left half in two rows) */
@@ -488,7 +488,7 @@ void PanelView::build()
         knob(fixed(P_PAN), "pan", x + 245, y0 + 175, KM, true, 1);
         knob(fixed(P_SPREAD), "spread", x + 445, y0 + 175, KM, false, 1);
         knob(fixed(P_LEVEL), "level", x + 680, y0 + 165, 84, false, 1);
-        plaque = { { 2740.0f, 1480.0f }, { 2740.0f, 1480.0f } };
+        plaque = { { X_MID + 330.0f, Y0 + 62.0f }, { X_MID + 330.0f, Y0 + 62.0f } };   /* (the maker's tag: over the EFFECTS, centred in the room the middle leaves at the top) */
     }
     off = {};
 }
@@ -671,6 +671,16 @@ void PanelView::paintFace(juce::Graphics &g, const juce::Image &coat, juce::Rect
         g.setColour(Colour(0x40ffffff)); g.drawRoundedRectangle(r.expanded(1.2f), 7.0f, 0.9f);
     }
     for (auto &l : lines) { g.setColour(ink(l.ink).withAlpha(0.75f)); g.drawLine(l.l.at(k), l.w); }
+    /* the knobs' shadows: a softbox up on the left - long, soft, falling down to the right, under the print */
+    for (auto &d : dots) {
+        auto c = d.c.at(k);
+        const float R = d.r - 11.0f;
+        for (int i = 0; i < 16; i++) {
+            float t = (float)i / 15.0f, rr = R + 1.0f + t * R * 0.55f;
+            g.setColour(Colour::fromFloatRGBA(0, 0, 0, (dark ? 0.05f : 0.042f) * (1 - t) * (1 - t)));
+            g.fillEllipse(c.x - rr + R * (0.06f + 0.16f * t), c.y - rr + R * (0.28f + 0.22f * t), rr * 2, rr * 2);
+        }
+    }
     /* the knobs' scales: eleven dots (a bigger one at the middle of a bipolar knob) */
     for (auto &d : dots)
         for (int q = 0; q <= 10; q++) {
@@ -705,15 +715,16 @@ void PanelView::paintFace(juce::Graphics &g, const juce::Image &coat, juce::Rect
         auto r = ribbonR.at(k);
         dr_art::recess(g, r.expanded(8.0f, 6.0f), 12.0f, 4.0f);
     }
-    /* the brand, 90s style: a big cyan "SD" with speed cuts through it, OASE across in chrome italics with a black rim
-       and a drop shadow - and years of use on that free corner of metal: a pedal stood there (its rubber feet, the
-       dust stopped at its edge), notes were written on paper laid on it (the pen pressed through), a coffee cup, tape
-       left behind; the print rubbed thin where hands slid over it */
+    /* the brand, 90s style: a big cyan "SD" with speed cuts through it, OASE across in chrome italics with a black rim -
+       a sticker put on thirty years ago: the colours gone flat and a little grey, the chrome dull and yellowed, dirt in
+       its edge, rubbed through where hands slid over it; round it the metal scuffed, fine scratches, nothing staged */
     {
         auto r = brandR.at(k);
         juce::Random rnd(0x0A5E90);
-        const juce::Colour neon = FIELD[tint][finish == 1 ? 1 : 0];
         const bool dark = finish == 1;
+        const juce::Colour metal = dark ? juce::Colour(0xff1d1e21) : juce::Colour(0xffc4c1b8);
+        const juce::Colour neon = FIELD[tint][dark ? 1 : 0].interpolatedWith(juce::Colour(0xff8c9496), 0.32f)
+                                      .withMultipliedSaturation(0.78f).withMultipliedBrightness(0.86f);
         auto shape = [](const juce::String &s, juce::Font f, float stretch, float shear) {
             juce::GlyphArrangement ga;
             ga.addLineOfText(f, s, 0.0f, 0.0f);
@@ -722,122 +733,108 @@ void PanelView::paintFace(juce::Graphics &g, const juce::Image &coat, juce::Rect
             p.applyTransform(juce::AffineTransform::scale(stretch, 1.0f).followedBy(juce::AffineTransform::shear(shear, 0.0f)));
             return p;
         };
-        /* the pedal's place: a cleaner rectangle where it stood (the dust stopped at its edge), four rubber feet */
+        /* the metal round it: scuffs and fine scratches, mostly along the brushing */
         {
-            const juce::Rectangle<float> ped(r.getX() + r.getWidth() * 0.52f, r.getY() - 70.0f, 330.0f, 210.0f);
-            g.setColour(juce::Colour(dark ? 0x06ffffff : 0x08ffffff));   /* (cleaner where it stood; its edge soft) */
-            g.fillRoundedRectangle(ped, 18.0f);
-            for (int i = 0; i < 4; i++) {
-                g.setColour(juce::Colour::fromFloatRGBA(0.0f, 0.0f, 0.0f, 0.012f * (float)(4 - i)));
-                g.drawRoundedRectangle(ped.expanded(2.0f + 3.0f * (float)i), 20.0f, 3.0f);
+            auto area = r.expanded(120.0f, 90.0f);
+            for (int i = 0; i < 70; i++) {
+                const float x = area.getX() + rnd.nextFloat() * area.getWidth(), y = area.getY() + rnd.nextFloat() * area.getHeight();
+                const float len = 8.0f + 70.0f * rnd.nextFloat() * rnd.nextFloat(), ang = (rnd.nextFloat() - 0.5f) * (rnd.nextFloat() < 0.7f ? 0.25f : 2.4f);
+                const float dx = std::cos(ang) * len, dy = std::sin(ang) * len;
+                g.setColour(juce::Colours::white.withAlpha((dark ? 0.04f : 0.07f) + 0.06f * rnd.nextFloat()));
+                g.drawLine(x, y, x + dx, y + dy, 0.6f + 0.6f * rnd.nextFloat());
+                g.setColour(juce::Colours::black.withAlpha(0.03f + 0.03f * rnd.nextFloat()));
+                g.drawLine(x + 0.6f, y + 0.9f, x + dx + 0.6f, y + dy + 0.9f, 0.6f);
             }
-            for (auto c : { ped.getTopLeft() + juce::Point<float>(26, 24), ped.getTopRight() + juce::Point<float>(-26, 24),
-                            ped.getBottomLeft() + juce::Point<float>(26, -24), ped.getBottomRight() + juce::Point<float>(-26, -24) }) {
-                const float rr = 15.0f + rnd.nextFloat() * 4.0f;           /* (rubber: a dull smear, a faint ring) */
-                juce::ColourGradient foot(juce::Colour(0x1c000000), c.x, c.y, juce::Colour(0x00000000), c.x + rr * 1.4f, c.y, true);
-                g.setGradientFill(foot);
-                g.fillEllipse(c.x - rr * 1.4f, c.y - rr * 1.2f, rr * 2.8f, rr * 2.4f);
-                g.setColour(juce::Colour(0x10000000));
-                g.drawEllipse(c.x - rr, c.y - rr, rr * 2.0f, rr * 2.0f, 1.4f);
+            for (int i = 0; i < 5; i++) {                             /* (a few dull rubbed patches: the shine taken off) */
+                const float cx = area.getX() + rnd.nextFloat() * area.getWidth(), cy = area.getY() + rnd.nextFloat() * area.getHeight();
+                const float rx = 40.0f + 70.0f * rnd.nextFloat(), ry = rx * (0.35f + 0.3f * rnd.nextFloat());
+                juce::ColourGradient rub(juce::Colours::black.withAlpha(dark ? 0.035f : 0.025f), cx, cy, juce::Colours::transparentBlack, cx + rx, cy, true);
+                g.setGradientFill(rub);
+                g.fillEllipse(cx - rx, cy - ry, rx * 2.0f, ry * 2.0f);
             }
         }
-        /* the coffee cup: a ring, darker on one side, not quite closed */
-        {
-            const juce::Point<float> c(r.getRight() - 20.0f, r.getBottom() + 95.0f);
-            juce::Path ring;
-            ring.addCentredArc(c.x, c.y, 58.0f, 55.0f, 0.3f, 0.4f, 5.6f, true);
-            g.setColour(juce::Colour(0x2a5a3a1c));
-            g.strokePath(ring, juce::PathStrokeType(5.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
-            juce::Path ring2;
-            ring2.addCentredArc(c.x + 3.0f, c.y + 2.0f, 54.0f, 52.0f, 0.1f, 2.2f, 4.4f, true);
-            g.setColour(juce::Colour(0x1c5a3a1c));
-            g.strokePath(ring2, juce::PathStrokeType(2.5f));
-        }
-        /* the logo: "SD" with three speed cuts, a lighter bevel on its upper edges */
         juce::Path sd = shape("SD", F.heading(r.getHeight() * 1.25f), 1.12f, -0.30f);
         sd.scaleToFit(r.getX() + r.getWidth() * 0.16f, r.getY() - r.getHeight() * 0.12f, r.getWidth() * 0.74f, r.getHeight() * 1.12f, true);
         auto sb = sd.getBounds();
+        juce::Path name = shape("OASE", F.heading(r.getHeight() * 0.42f).withExtraKerningFactor(0.06f), 1.6f, -0.30f);
+        name.scaleToFit(r.getX(), r.getCentreY() - r.getHeight() * 0.2f, r.getWidth(), r.getHeight() * 0.38f, true);
+        auto nb = name.getBounds();
+        juce::Path both(sd);
+        both.addPath(name);
+        /* dirt in the sticker's edge: a soft grey rim just outside it */
+        g.setColour(juce::Colour(0x12000000)); g.strokePath(both, juce::PathStrokeType(14.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+        g.setColour(juce::Colour(0x14000000)); g.strokePath(both, juce::PathStrokeType(6.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+        /* the logo: "SD" with three speed cuts, its printed shadow; a faint bevel left on its upper edges */
         {
             juce::Graphics::ScopedSaveState st(g);
-            g.setColour(juce::Colour(0x55000000));
-            g.fillPath(sd, juce::AffineTransform::translation(7.0f, 8.0f));   /* (its shadow) */
-            juce::ColourGradient body(neon.brighter(0.25f), sb.getX(), sb.getY(), neon.darker(0.45f), sb.getX(), sb.getBottom(), false);
-            body.addColour(0.48, neon);
-            body.addColour(0.52, neon.darker(0.2f));
+            g.setColour(juce::Colour(0x30000000));
+            g.fillPath(sd, juce::AffineTransform::translation(6.0f, 7.0f));
+            juce::ColourGradient body(neon.brighter(0.08f), sb.getX(), sb.getY(), neon.darker(0.3f), sb.getX(), sb.getBottom(), false);
+            body.addColour(0.5, neon.darker(0.08f));
             g.setGradientFill(body);
             g.fillPath(sd);
-            g.setColour(dark ? juce::Colour(0xff0b1013) : juce::Colour(0xff2a2f33));
             for (int i = 0; i < 3; i++) {
                 const float y = sb.getY() + sb.getHeight() * (0.58f + 0.1f * (float)i), h = 5.0f + 2.0f * (float)i;
                 juce::Graphics::ScopedSaveState s2(g);
                 g.reduceClipRegion(sd);
-                g.setColour(dark ? juce::Colour(0xff1d1e21) : juce::Colour(0xffc4c1b8));
+                g.setColour(metal);
                 g.fillRect(sb.getX() - 40.0f, y, sb.getWidth() + 80.0f, h);
             }
-            g.setColour(juce::Colour(0xcc0a1416));
+            g.setColour(juce::Colour(0xb01a2224));
             g.strokePath(sd, juce::PathStrokeType(3.0f, juce::PathStrokeType::curved));
-            g.setColour(juce::Colours::white.withAlpha(0.35f));
-            g.strokePath(sd, juce::PathStrokeType(1.4f), juce::AffineTransform::translation(-1.5f, -1.5f));
+            g.setColour(juce::Colours::white.withAlpha(0.1f));
+            g.strokePath(sd, juce::PathStrokeType(1.2f), juce::AffineTransform::translation(-1.2f, -1.2f));
         }
-        /* OASE: chrome - bands of light and dark like polished metal in the 90s, a black rim, its shadow */
-        juce::Path name = shape("OASE", F.heading(r.getHeight() * 0.42f).withExtraKerningFactor(0.06f), 1.6f, -0.30f);
-        name.scaleToFit(r.getX(), r.getCentreY() - r.getHeight() * 0.2f, r.getWidth(), r.getHeight() * 0.38f, true);
-        auto nb = name.getBounds();
-        g.setColour(juce::Colour(0x66000000));
-        g.fillPath(name, juce::AffineTransform::translation(8.0f, 9.0f));
-        g.setColour(juce::Colour(0xff06090b));
+        /* OASE: chrome print gone dull - its bands soft, the white yellowed, a black rim */
+        g.setColour(juce::Colour(0x38000000));
+        g.fillPath(name, juce::AffineTransform::translation(6.0f, 7.0f));
+        g.setColour(juce::Colour(0xff15181a));
         g.strokePath(name, juce::PathStrokeType(9.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
-        juce::ColourGradient chrome(juce::Colour(0xffffffff), nb.getX(), nb.getY(), juce::Colour(0xff9aa4ab), nb.getX(), nb.getBottom(), false);
-        chrome.addColour(0.42, juce::Colour(0xffe9eef1));
-        chrome.addColour(0.50, juce::Colour(0xff6c767d));
-        chrome.addColour(0.58, juce::Colour(0xffc9d2d8));
-        chrome.addColour(0.80, juce::Colour(0xfff6f8f9));
+        juce::ColourGradient chrome(juce::Colour(0xffd8d5ca), nb.getX(), nb.getY(), juce::Colour(0xff9b9f9c), nb.getX(), nb.getBottom(), false);
+        chrome.addColour(0.42, juce::Colour(0xffcdccc2));
+        chrome.addColour(0.50, juce::Colour(0xff858a89));
+        chrome.addColour(0.58, juce::Colour(0xffb5b8b2));
+        chrome.addColour(0.80, juce::Colour(0xffd3d1c6));
         g.setGradientFill(chrome);
         g.fillPath(name);
-        g.setColour(neon.withAlpha(0.8f));
-        g.strokePath(name, juce::PathStrokeType(1.6f), juce::AffineTransform::translation(0.0f, 1.0f));
-        /* the print rubbed thin: short streaks along the brushing, where hands slid over it */
+        g.setColour(neon.withAlpha(0.4f));
+        g.strokePath(name, juce::PathStrokeType(1.4f), juce::AffineTransform::translation(0.0f, 1.0f));
+        /* thirty years on it: rubbed through to the metal where hands slid (the lower left, the corners), chipped at the
+           edges, fine scratches across, the print's own fine cracks */
         {
             juce::Graphics::ScopedSaveState st(g);
-            juce::Path both(sd);
-            both.addPath(name);
             g.reduceClipRegion(both);
-            for (int i = 0; i < 260; i++) {
-                const float x = nb.getX() + rnd.nextFloat() * nb.getWidth(), y = sb.getY() + rnd.nextFloat() * sb.getHeight();
-                const float len = 6.0f + 40.0f * rnd.nextFloat() * rnd.nextFloat();
-                g.setColour((dark ? juce::Colour(0xff1d1e21) : juce::Colour(0xffc4c1b8)).withAlpha(0.15f + 0.45f * rnd.nextFloat()));
-                g.fillRect(x, y, len, 0.8f + 1.6f * rnd.nextFloat());
-            }
-        }
-        /* the notes: paper was laid here and written on - the pen pressed its lines into the print, a few strokes of
-           ballpoint slipped off the edge, a strip of tape left its glue */
-        {
-            const float x0 = r.getX() - 10.0f, y0 = r.getBottom() + 82.0f;
-            for (int line = 0; line < 4; line++) {
-                juce::Path w;
-                float x = x0 + 120.0f + rnd.nextFloat() * 30.0f, y = y0 + 22.0f * (float)line;
-                w.startNewSubPath(x, y);
-                const float end = x + 260.0f + rnd.nextFloat() * 260.0f;
-                while (x < end) {                                   /* (a hand's loops: small arcs, up and down) */
-                    const float dx = 7.0f + rnd.nextFloat() * 9.0f;
-                    w.quadraticTo(x + dx * 0.5f, y - 5.0f - rnd.nextFloat() * 7.0f, x + dx, y + rnd.nextFloat() * 2.0f - 1.0f);
-                    x += dx + (rnd.nextFloat() < 0.12f ? 14.0f : 0.0f);
-                    if (rnd.nextFloat() < 0.12f) w.startNewSubPath(x, y);
+            auto all = sb.getUnion(nb);
+            for (int p = 0; p < 7; p++) {                           /* (rubbed through: patches of fine specks) */
+                const float cx = all.getX() + all.getWidth() * (p < 3 ? 0.05f + 0.35f * rnd.nextFloat() : rnd.nextFloat());
+                const float cy = all.getY() + all.getHeight() * (p < 3 ? 0.55f + 0.4f * rnd.nextFloat() : rnd.nextFloat());
+                const float pr = 14.0f + 26.0f * rnd.nextFloat();
+                for (int i = 0; i < 90; i++) {
+                    const float a = rnd.nextFloat() * 6.2832f, d = pr * std::sqrt(rnd.nextFloat());
+                    const float sz = 0.8f + 2.2f * rnd.nextFloat() * (1.0f - d / pr);
+                    g.setColour(metal.withAlpha(0.25f + 0.5f * rnd.nextFloat() * (1.0f - d / pr)));
+                    g.fillEllipse(cx + std::cos(a) * d * 1.6f, cy + std::sin(a) * d, sz * 1.6f, sz);
                 }
-                g.setColour(juce::Colour(0x1a000000));
-                g.strokePath(w, juce::PathStrokeType(1.6f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
-                g.setColour(juce::Colours::white.withAlpha(dark ? 0.05f : 0.12f));
-                g.strokePath(w, juce::PathStrokeType(1.0f), juce::AffineTransform::translation(0.8f, 1.0f));
             }
-            juce::Path pen;                                         /* (the ballpoint, off the paper's edge) */
-            pen.startNewSubPath(x0 + 600.0f, y0 + 30.0f);
-            pen.cubicTo(x0 + 640.0f, y0 + 20.0f, x0 + 660.0f, y0 + 48.0f, x0 + 700.0f, y0 + 36.0f);
-            g.setColour(juce::Colour(0x552a3f9a));
-            g.strokePath(pen, juce::PathStrokeType(1.3f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
-            const juce::Rectangle<float> tape(x0 + 70.0f, y0 - 26.0f, 120.0f, 34.0f);   /* (the tape's glue, yellowed) */
-            g.setColour(juce::Colour(0x1ec8a860));
-            g.fillRect(tape.transformedBy(juce::AffineTransform::rotation(-0.06f, tape.getCentreX(), tape.getCentreY())).getSmallestIntegerContainer().toFloat());
-
+            for (int i = 0; i < 140; i++) {                         /* (streaks along the brushing) */
+                const float x = all.getX() + rnd.nextFloat() * all.getWidth(), y = all.getY() + rnd.nextFloat() * all.getHeight();
+                g.setColour(metal.withAlpha(0.08f + 0.25f * rnd.nextFloat()));
+                g.fillRect(x, y, 6.0f + 34.0f * rnd.nextFloat() * rnd.nextFloat(), 0.7f + 1.1f * rnd.nextFloat());
+            }
+            for (int i = 0; i < 30; i++) {                          /* (scratches) */
+                const float x = all.getX() + rnd.nextFloat() * all.getWidth(), y = all.getY() + rnd.nextFloat() * all.getHeight();
+                const float len = 20.0f + 90.0f * rnd.nextFloat(), ang = (rnd.nextFloat() - 0.5f) * 1.2f;
+                g.setColour(metal.withAlpha(0.3f + 0.4f * rnd.nextFloat()));
+                g.drawLine(x, y, x + std::cos(ang) * len, y + std::sin(ang) * len, 0.6f + 0.5f * rnd.nextFloat());
+            }
+            for (int i = 0; i < 220; i++) {                         /* (chips at the edge: specks just inside the outline) */
+                auto pt = both.getPointAlongPath(rnd.nextFloat() * both.getLength());
+                const float sz = 1.0f + 2.5f * rnd.nextFloat() * rnd.nextFloat();
+                g.setColour(metal.withAlpha(0.4f + 0.5f * rnd.nextFloat()));
+                g.fillEllipse(pt.x - sz * 0.5f + (rnd.nextFloat() - 0.5f) * 3.0f, pt.y - sz * 0.5f + (rnd.nextFloat() - 0.5f) * 3.0f, sz, sz);
+            }
+            g.setColour(juce::Colour(0x0e4a3a10));                  /* (the years: a warm film over all of it) */
+            g.fillRect(all.expanded(10.0f));
         }
         auto sf = F.print(17.0f).withExtraKerningFactor(0.22f);
         juce::String sub = "POLYPHONIC SYNTHESIZER";
@@ -846,14 +843,12 @@ void PanelView::paintFace(juce::Graphics &g, const juce::Image &coat, juce::Rect
         g.setColour(ink(0).withAlpha(0.85f));
         g.drawSingleLineText(sub, (int)std::lround(r.getCentreX() - sw * 0.5f), (int)std::lround(r.getBottom() + 26.0f));
     }
-    /* the maker's tag, bottom right */
+    /* the maker's mark, over the EFFECTS: printed straight on the metal in the panel's ink (black on the light one) */
     if (tag.isValid()) {
-        float pw = 150.0f, ph = pw * (float)tag.getHeight() / (float)juce::jmax(1, tag.getWidth());
+        float pw = 360.0f, ph = pw * (float)tag.getHeight() / (float)juce::jmax(1, tag.getWidth());
         auto r = juce::Rectangle<float>(pw, ph).withCentre(plaque.at(k));
-        dr_art::recess(g, r.expanded(3), 3.0f, 3.0f);
-        g.setColour(Colour(0xff050506)); g.fillRoundedRectangle(r.expanded(3), 3.0f);
-        g.drawImage(tag, r);
-        g.setColour(Colour(0x16ffffff)); g.fillRect(r.withHeight(r.getHeight() * 0.3f));
+        g.setColour(finish == 1 ? ink(0).withAlpha(0.8f) : juce::Colour(0xf0101112));
+        g.drawImage(tag, r, juce::RectanglePlacement::stretchToFit, true);
     }
     /* use, honestly: a few scratches through the finish, a chipped corner, screws at the ends */
     dr_art::scratch(g, { 520, Hd - 20 }, 0.05f, 30, 0.1f, 0.4f, 0x51u);

@@ -263,19 +263,20 @@ Image capKnob(float d, juce::uint32 seed, float scale, float wear, bool big)
     const float Rf = big ? R * 1.1f : R;                  /* (the big one's foot) */
     auto lobe = [](float ang, int n) { return 0.5f + 0.5f * std::cos(ang * (float)n); };   /* 1 on a flute's crest */
     auto edgeAt = [&](float ang) { return R * (0.88f + 0.12f * std::sqrt(lobe(ang, FL))); };
-    /* the shadow on the panel: soft and long, away from the lamp (down and to the left) */
+    /* where it stands on the panel: a tight, soft contact shadow (the long one, from the softbox up on the left,
+       lies on the panel itself - drawn there so nothing cuts it off) */
     {
         juce::Graphics g(img);
         g.addTransform(juce::AffineTransform::scale(scale));
-        for (int i = 0; i < 12; i++) {
-            float t = (float)i / 11.0f;
-            g.setColour(Colour::fromFloatRGBA(0, 0, 0, 0.11f * (1 - t) * (1 - t)));
-            float rr = R + 1.0f + t * 13.0f;
-            g.fillEllipse(c - rr - 3.0f - t * 5.0f, c - rr + side + 3.0f + t * 6.0f, rr * 2, rr * 2);
+        for (int i = 0; i < 6; i++) {
+            float t = (float)i / 5.0f;
+            g.setColour(Colour::fromFloatRGBA(0, 0, 0, 0.12f * (1 - t) * (1 - t)));
+            float rr = Rf + 0.5f + t * 4.0f;
+            g.fillEllipse(c - rr + 1.2f + t * 1.5f, c - rr + side + 1.4f + t * 1.8f, rr * 2, rr * 2);
         }
-        g.setColour(Colour(0xa0000000)); g.fillEllipse(c - Rf - 0.6f, c - Rf + side + 1.0f, Rf * 2, Rf * 2);
+        g.setColour(Colour(0x70000000)); g.fillEllipse(c - Rf + 0.5f, c - Rf + side + 0.9f, Rf * 2, Rf * 2);
     }
-    const V3 Lk = norm3({ 0.42f, -0.6f, 0.68f }), E = norm3({ 0.0f, 0.2f, 1.0f });
+    const V3 Lk = norm3({ -0.45f, -0.55f, 0.70f }), E = norm3({ 0.0f, 0.2f, 1.0f });
     const V3 Hk = norm3({ Lk.x + E.x, Lk.y + E.y, Lk.z + E.z });
     const float tone = 0.9f + 0.2f * rn.next();
     const float capTone = 0.96f + 0.05f * rn.next();
@@ -405,18 +406,22 @@ void roundKey(juce::Graphics &g, juce::Point<float> c, float r, bool down, juce:
 {
     Rng rn(seed);
     /* the collar: a hole in the panel, its shadow */
-    g.setColour(Colour(0x55000000)); g.fillEllipse(c.x - r - 2.2f - 1.2f, c.y - r - 0.6f, r * 2 + 4.4f, r * 2 + 4.6f);
+    for (int i = 0; i < 6; i++) {                     /* (soft: the softbox up on the left) */
+        float t = (float)i / 5.0f, e = 2.2f + t * 5.0f;
+        g.setColour(Colour::fromFloatRGBA(0, 0, 0, 0.09f * (1 - t) * (1 - t)));
+        g.fillEllipse(c.x - r - e + 1.0f + t * 1.6f, c.y - r - e + 1.2f + t * 2.0f, (r + e) * 2, (r + e) * 2);
+    }
     g.setColour(Colour(0xff0a0a0b)); g.fillEllipse(c.x - r - 1.6f, c.y - r - 1.6f, r * 2 + 3.2f, r * 2 + 3.2f);
     g.setColour(Colour(0x30ffffff)); g.drawEllipse(c.x - r - 1.8f, c.y - r - 1.8f, r * 2 + 3.6f, r * 2 + 3.6f, 0.6f);
     const float dr = down ? r * 0.94f : r, cy = c.y + (down ? 0.7f : 0.0f);
     const float tone = 0.9f + 0.18f * rn.next();
     Colour top = grey ? Colour(0xff6c6d70).withMultipliedBrightness(tone) : Colour(0xff2b2c30).withMultipliedBrightness(tone);
     Colour bot = grey ? Colour(0xff2a2b2e) : Colour(0xff060607);
-    juce::ColourGradient body(top, c.x + dr * 0.4f, cy - dr * 0.5f, bot, c.x - dr * 0.6f, cy + dr * 0.8f, true);
+    juce::ColourGradient body(top, c.x - dr * 0.4f, cy - dr * 0.5f, bot, c.x + dr * 0.6f, cy + dr * 0.8f, true);
     g.setGradientFill(body); g.fillEllipse(c.x - dr, cy - dr, dr * 2, dr * 2);
-    /* the lamp in its dome: up on the right, a soft spot (satin plastic) */
-    juce::ColourGradient spot(Colour(0xfffff6ea).withAlpha(0.32f + 0.12f * rn.next() + 0.2f * wear), c.x + dr * 0.3f, cy - dr * 0.42f,
-                              Colour(0x00fff6ea), c.x + dr * 0.3f + dr * 0.55f, cy - dr * 0.42f, true);
+    /* the lamp in its dome: up on the left, a broad soft spot (satin plastic, a softbox) */
+    juce::ColourGradient spot(Colour(0xfffff6ea).withAlpha(0.32f + 0.12f * rn.next() + 0.2f * wear), c.x - dr * 0.3f, cy - dr * 0.4f,
+                              Colour(0x00fff6ea), c.x - dr * 0.3f + dr * 0.75f, cy - dr * 0.4f, true);
     g.setGradientFill(spot); g.fillEllipse(c.x - dr, cy - dr, dr * 2, dr * 2);
     g.setColour(Colour(0x50000000)); g.drawEllipse(c.x - dr + 0.4f, cy - dr + 0.4f, dr * 2 - 0.8f, dr * 2 - 0.8f, 0.9f);
     if (wear > 0.4f) { g.setColour(Colour(0x1cffffff)); g.fillEllipse(c.x - dr * 0.45f, cy - dr * 0.35f, dr * 0.9f, dr * 0.7f); }

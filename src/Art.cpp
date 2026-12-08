@@ -44,8 +44,8 @@ namespace dr_art {
 void releaseCaches() { cache().clear(); }
 
 /* -------------------------------------------------------------------------------- the coat --- */
-/* the lamp: over the panel's top right, a little in front of it; the eye: in front of the middle */
-const Light LAMP = { 2380.0f, -120.0f, 820.0f, 1500.0f, 520.0f, 3000.0f };
+/* the lamp: a softbox over the panel's top left, high and a little in front of it; the eye: in front of the middle */
+const Light LAMP = { 420.0f, -260.0f, 1150.0f, 1500.0f, 520.0f, 3000.0f };
 
 namespace {
 struct V3 { float x, y, z; };
@@ -509,13 +509,13 @@ Image cap(juce::uint32 seed, float scale, float px0, float py0)
     {
         juce::Graphics g(img);
         g.addTransform(juce::AffineTransform::scale(scale));
-        for (int i = 0; i < 10; i++) {
-            float t = (float)i / 9.0f;
-            g.setColour(Colour::fromFloatRGBA(0, 0, 0, 0.085f * (1.0f - t)));
-            g.fillRoundedRectangle(juce::Rectangle<float>(CAP_CX - 19.0f - 2.5f, CAP_CY - 10.0f + 4.5f, 38.0f, 25.0f).expanded(t * 5.0f), 3.0f + t * 4.0f);
+        for (int i = 0; i < 14; i++) {
+            float t = (float)i / 13.0f;
+            g.setColour(Colour::fromFloatRGBA(0, 0, 0, 0.055f * (1.0f - t) * (1.0f - t)));
+            g.fillRoundedRectangle(juce::Rectangle<float>(CAP_CX - 19.0f + 2.0f + t * 2.0f, CAP_CY - 10.0f + 4.0f + t * 2.5f, 38.0f, 25.0f).expanded(t * 7.0f), 3.0f + t * 6.0f);
         }
-        g.setColour(Colour(0x90000000));
-        g.fillRoundedRectangle(juce::Rectangle<float>(CAP_CX - 19.0f - 0.5f, CAP_CY - 10.5f + 2.0f, 38.0f, 25.0f), 3.0f);
+        g.setColour(Colour(0x60000000));
+        g.fillRoundedRectangle(juce::Rectangle<float>(CAP_CX - 19.0f + 0.6f, CAP_CY - 10.5f + 1.6f, 38.0f, 25.0f), 3.0f);
     }
     /* the lamp seen from the cap's place, the eye (px0, py0: where it stands, in the panel's units) */
     const Light LAMP = dr_art::LAMP;
