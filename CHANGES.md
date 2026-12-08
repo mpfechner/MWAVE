@@ -6,6 +6,7 @@ the Discord post follow.
 
 ## Unreleased
 
+## 0.1.5
 <!-- no-announce -->
 - Mac installer: the VST3 now goes into /Library/Audio/Plug-Ins/VST3/SWTDR34MZ (same as P0RT4L); an older copy right in VST3 is removed, so the DAW does not list it twice.
 
