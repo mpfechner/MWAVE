@@ -4,7 +4,7 @@
  *   the face   LIGHT: brushed aluminium, a warm champagne silver - its grain running across, so the lamp's reflection
  *              stretches into soft vertical streaks and shows only where the metal is smoother; the fields printed
  *              into it in night indigo (the brushing still shows through the thin ink).
- *              DARK: graphite aluminium - a fine bead-blasted satin, its sheen broad and low; the fields a shade
+ *              DARK: black anodised aluminium - a fine bead-blasted satin, its sheen broad and low; the fields a shade
  *              deeper, a breath of blue in them.
  *              Both: fingerprints show in the sheen as oil does, hands polished it round the busy knobs, dust lies on it
  *              (between the parts - the parts are drawn later, over it).
@@ -79,7 +79,7 @@ Image coat(int w, int h, float scale, int finish, juce::uint32 seed, Light L, co
     const int W = juce::jmax(1, (int)std::lround((float)w * scale)), H = juce::jmax(1, (int)std::lround((float)h * scale));
     Image img(Image::RGB, W, H, false);
     const bool dark = finish == 1;
-    const Colour base = dark ? Colour(0xff4a4b4f) : Colour(0xffcbc3b2);
+    const Colour base = dark ? Colour(0xff1d1e21) : Colour(0xffc4c1b8);
     const float br = base.getFloatRed() * 255, bg = base.getFloatGreen() * 255, bb = base.getFloatBlue() * 255;
     const V3 lampP = { L.lx, L.ly, L.lz }, eyeP = { L.vx, L.vy, L.vz };
     const float lampD0 = L.lz;
@@ -257,7 +257,12 @@ Image capKnob(float d, juce::uint32 seed, float scale, float wear, bool big)
     Image img(Image::ARGB, IW, IW, true);
     const float c = size * 0.5f, R = d * 0.5f, side = d * 0.13f;
     const float Rc = R * (big ? 0.6f : 0.64f);            /* the cap */
-    const int RIBS = big ? 32 : 24;
+    /* the original's knob: a few deep rounded flutes (not a fine knurl), the big ones standing on a flared,
+       scalloped foot; a flat matte white cap */
+    const int FL = big ? 10 : 9;
+    const float Rf = big ? R * 1.1f : R;                  /* (the big one's foot) */
+    auto lobe = [](float ang, int n) { return 0.5f + 0.5f * std::cos(ang * (float)n); };   /* 1 on a flute's crest */
+    auto edgeAt = [&](float ang) { return R * (0.88f + 0.12f * std::sqrt(lobe(ang, FL))); };
     /* the shadow on the panel: soft and long, away from the lamp (down and to the left) */
     {
         juce::Graphics g(img);
@@ -268,7 +273,7 @@ Image capKnob(float d, juce::uint32 seed, float scale, float wear, bool big)
             float rr = R + 1.0f + t * 13.0f;
             g.fillEllipse(c - rr - 3.0f - t * 5.0f, c - rr + side + 3.0f + t * 6.0f, rr * 2, rr * 2);
         }
-        g.setColour(Colour(0xa0000000)); g.fillEllipse(c - R - 0.6f, c - R + side + 1.0f, R * 2, R * 2);
+        g.setColour(Colour(0xa0000000)); g.fillEllipse(c - Rf - 0.6f, c - Rf + side + 1.0f, Rf * 2, Rf * 2);
     }
     const V3 Lk = norm3({ 0.42f, -0.6f, 0.68f }), E = norm3({ 0.0f, 0.2f, 1.0f });
     const V3 Hk = norm3({ Lk.x + E.x, Lk.y + E.y, Lk.z + E.z });
@@ -287,42 +292,61 @@ Image capKnob(float d, juce::uint32 seed, float scale, float wear, bool big)
                     float x = ((float)xx + ((float)sx + 0.5f) / SS) / scale - c, y = ((float)yy + ((float)sy + 0.5f) / SS) / scale - c;
                     float r = std::sqrt(x * x + y * y);
                     V3 n; float alb[3]; float shin, ks;
+                    const float ang0 = std::atan2(y, x);
                     if (r <= Rc) {
-                        /* the cap: a soft dome of cream plastic, glossy */
+                        /* the cap: flat white plastic, matte, its edge rounded off into the skirt */
                         float t = r / Rc;
-                        float slope = 0.55f * t * t * t + 0.12f * t;
+                        float slope = 0.04f * t + 1.6f * std::pow(smooth(0.86f, 1.0f, t), 2.0f);
                         n = norm3({ x / (r + 1e-4f) * slope, y / (r + 1e-4f) * slope, 1.0f });
-                        float g0 = 0.86f * capTone;
-                        alb[0] = g0 * (1.0f + yellow * 0.5f); alb[1] = g0 * (0.975f); alb[2] = g0 * (0.9f - yellow * 1.6f);
+                        float g0 = 0.84f * capTone;
+                        alb[0] = g0 * (1.0f + yellow * 0.2f); alb[1] = g0 * 0.99f; alb[2] = g0 * (0.975f - yellow * 0.5f);   /* (white, a touch grey; years warm it a little) */
                         /* (a rim where the cap sits in the skirt) */
-                        if (t > 0.93f) { float k = 1.0f - 0.45f * smooth(0.93f, 1.0f, t); alb[0] *= k; alb[1] *= k; alb[2] *= k; }
-                        shin = 60.0f; ks = 0.42f;
-                    } else if (r <= R) {
-                        /* the skirt: black, knurled, sloping down from the cap to the rim */
-                        float ang = std::atan2(y, x);
-                        float rib = std::cos(ang * (float)RIBS);
-                        float t = (r - Rc) / (R - Rc);
-                        float slope = 0.35f + 0.5f * t * t;
-                        float tang = rib * 0.35f * smooth(0.05f, 0.4f, t);
+                        if (t > 0.95f) { float k = 1.0f - 0.5f * smooth(0.95f, 1.0f, t); alb[0] *= k; alb[1] *= k; alb[2] *= k; }
+                        /* (a faint swirl of the mould on the flat) */
+                        float sw = 0.003f * std::sin(r * 0.9f + ang0 * 2.0f);
+                        alb[0] += sw; alb[1] += sw; alb[2] += sw;
+                        shin = 14.0f; ks = 0.07f;
+                    } else if (r <= edgeAt(ang0)) {
+                        /* the skirt from above: the flutes' tops, rounded, curving down to the edge */
+                        float ang = ang0;
+                        float er = edgeAt(ang);
+                        float t = (r - Rc) / (er - Rc);
+                        float slope = 0.25f + 1.4f * t * t * t;
+                        float dl = -std::sin(ang * (float)FL) * (float)FL * 0.5f;     /* (the flute's side: its tilt) */
+                        float tang = dl * 0.14f * smooth(0.0f, 0.5f, t);
                         float nx = x / r * slope - std::sin(ang) * tang, ny = y / r * slope + std::cos(ang) * tang;
                         n = norm3({ nx, ny, 1.0f });
-                        float g0 = 0.075f * tone;
+                        float rib = lobe(ang, FL) * 2.0f - 1.0f;
+                        float g0 = (0.07f + 0.012f * rib) * tone;
                         /* touched: the ribs' tops polished where the fingers take it */
                         float f1 = std::cos(ang - grip), f2 = std::cos(ang - grip - PI);
                         float at = std::max(std::pow(std::max(0.0f, f1), 5.0f), std::pow(std::max(0.0f, f2), 5.0f));
                         float pol = wear * at * std::max(0.0f, rib);
                         alb[0] = alb[1] = alb[2] = g0 * (1.0f + 0.4f * pol);
-                        shin = 26.0f + 50.0f * pol; ks = 0.22f + 0.25f * pol;
+                        shin = 26.0f + 50.0f * pol; ks = 0.16f + 0.18f * lobe(ang, FL) + 0.25f * pol;   /* (the flutes' crests catch the light) */
                     } else {
-                        /* the wall below, toward the eye: the ribs as vertical lines */
-                        float yw = y - side, rw = std::sqrt(x * x + yw * yw);
-                        if (y < 0 || rw > R || std::abs(x) > R) continue;
-                        float nx = x / R;
-                        float ang = std::asin(juce::jlimit(-1.0f, 1.0f, nx));
-                        float rib = std::cos(ang * (float)RIBS * 1.05f);
-                        n = norm3({ nx + rib * 0.12f, std::sqrt(std::max(0.0f, 1.0f - nx * nx)), 0.18f });
-                        alb[0] = alb[1] = alb[2] = 0.06f * tone;
-                        shin = 18.0f; ks = 0.14f;
+                        /* the wall toward the eye: the flutes running down, each a rounded column; the big one's
+                           flared foot below, scalloped */
+                        float yw = y - side, rw = std::sqrt(x * x + yw * yw), aw = std::atan2(yw, x);
+                        if (y >= 0.0f && rw <= edgeAt(aw)) {
+                            float nx = x / R;
+                            float dl = -std::sin(aw * (float)FL) * (float)FL * 0.5f;
+                            n = norm3({ nx + dl * 0.06f, std::sqrt(std::max(0.0f, 1.0f - nx * nx)), 0.22f });
+                            float g0 = (0.058f + 0.012f * (lobe(aw, FL) * 2.0f - 1.0f)) * tone;
+                            alb[0] = alb[1] = alb[2] = g0;
+                            shin = 18.0f; ks = 0.12f;
+                        } else if (big) {
+                            float yf = y - side * 0.45f, rf = std::sqrt(x * x + yf * yf), af = std::atan2(yf, x);
+                            float ef = Rf * (0.975f + 0.025f * std::sqrt(lobe(af, 20)));
+                            if (rf > ef) continue;
+                            float t = juce::jlimit(0.0f, 1.0f, (rf - R * 0.9f) / (ef - R * 0.9f));
+                            float slope = 0.45f + 0.9f * t * t;
+                            float dl = -std::sin(af * 20.0f) * 5.0f;
+                            n = norm3({ x / (rf + 1e-4f) * slope - std::sin(af) * dl * 0.03f, yf / (rf + 1e-4f) * slope + std::cos(af) * dl * 0.03f, 1.0f });
+                            alb[0] = alb[1] = alb[2] = 0.062f * tone;
+                            shin = 16.0f; ks = 0.1f;
+                        } else
+                            continue;
                     }
                     float diff = std::max(0.0f, dot3(n, Lk));
                     float nh = std::max(0.0f, dot3(n, Hk));

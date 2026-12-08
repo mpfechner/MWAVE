@@ -70,6 +70,8 @@ public:
     std::atomic<int> uiPalette{0};             /* the fader palette folded out */
     std::atomic<int> uiFinish{0};              /* the panel: 0 light (brushed aluminium), 1 dark (graphite) */
     std::atomic<int> uiLcd{0};                 /* the display: 0 yellow-green, 1 blue */
+    std::atomic<int> uiTint{0};                /* the fields: 0 neon cyan, 1 neon orange */
+    static void rememberTint(int t);
     static int lastLook(const char *what, int def);
     static void rememberLook(int finish, int lcd);
     static float lastScale(bool compact = false);

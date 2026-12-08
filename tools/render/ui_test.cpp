@@ -30,7 +30,7 @@ static void overlaps(dr_ui::PanelView &pv, const char *view)
 int main()
 {
     juce::ScopedJuceInitialiser_GUI gui;
-    const int W = (int)dr_ui::PanelView::W, H = (int)dr_ui::PanelView::H;
+    const int W = (int)dr_ui::PanelView::WC, H = (int)dr_ui::PanelView::HC;   /* (one format: the two rows) */
     (void)H;
     juce::MemoryBlock state;
     {
@@ -47,12 +47,9 @@ int main()
         DrEditor ed(proc);
         check(std::abs(ed.getWidth() - W * 3 / 10) <= 2, "a project loaded: its size (30 %)");
         auto &sh = ed.getShell();
-        overlaps(sh.panel, "the long top");
-        sh.setLayout(true);
-        check(sh.layoutW() == (int)dr_ui::PanelView::WC && std::abs((float)ed.getWidth() / ed.getHeight() - dr_ui::PanelView::WC / dr_ui::PanelView::HC) < 0.02f, "compact: the window's shape");
-        overlaps(sh.panel, "compact");
-        sh.setLayout(false);
-        check(std::abs(ed.getWidth() - W * 3 / 10) <= 2, "back to the long top: its own size again");
+        sh.setLayout(false);                              /* (asked for the long top: the one format stays) */
+        check(sh.layoutW() == (int)dr_ui::PanelView::WC && std::abs((float)ed.getWidth() / ed.getHeight() - dr_ui::PanelView::WC / dr_ui::PanelView::HC) < 0.02f, "one format: the window's shape");
+        overlaps(sh.panel, "the panel");
         auto secs = sh.panel.zoomSections();
         check(secs.size() >= 12, "the sections can be zoomed");
         sh.zoom.zoomTo(0);

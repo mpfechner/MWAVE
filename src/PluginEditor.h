@@ -1,18 +1,18 @@
 /* SPDX-License-Identifier: MPL-2.0
  * Copyright (C) 2026 swtdr34mz (OASE) */
-/* OASE's face: a big analog polysynth's top without its keys (4000 x 960 units, scaled to the window). Top band: the
- * name, the plugin's keys and MASTER, OSC 1 and OSC 2 side by side, the graphic LCD with its eight soft knobs in a row
- * and the program keys, FILTER 1 and FILTER 2, OUTPUT with VOICE. Bottom band: the LFOs, SOURCES, the three
- * seven-stage envelopes as fader banks, EFFECTS with the ribbon, the keyboard modes and the CLOCK. Our own artwork:
- * terracotta (or ochre) fields printed into champagne (or graphite) metal, headings with a line after them.
+/* OASE's face: a big analog polysynth's top without its keys (4000 x 960 units, scaled to the window): CLOCK /
+ * MASTER / KBD MODE / PORTAMENTO on a dark slab at the left, the LFOs, OSC 1 and OSC 2 with SYNC between them, the PRE
+ * SOURCES, in the middle the EFFECTS keys, the graphic LCD with its eight soft knobs and the program keys over the
+ * RIBBON, FILTER 1 and FILTER 2 with F2 INPUT between them, OUTPUT, the three seven-stage envelopes and
+ * VOICE. Our own artwork: the fields printed into the metal flow into each other where they belong together.
  *
- * Two finishes (FINISH: LIGHT brushed aluminium, DARK graphite), two displays (LCD: yellow-green or blue), two
- * shapes (VIEW: the long top, or compact in three rows for 1920 x 1080) - each kept with the project and as the start for new
+ * Two finishes (FINISH: LIGHT brushed aluminium, DARK black anodised), two displays (LCD: yellow-green or blue), two
+ * shapes (VIEW: the long top, or two rows for smaller screens) - each kept with the project and as the start for new
  * instances. FADERS swaps the panel for the fader page (every parameter at once, as on JD-NEIN and SCHULTZ). A section's
  * name: click it (a magnifier shows under the mouse), it comes up as large as the window allows; X, ESC or a click
  * beside it: back.
  *
- * The display: its eight soft knobs set what the page shows (GLOBAL, the MATRIX's sources,
+ * The display works the original's way: its eight soft knobs set what the page shows (GLOBAL, the MATRIX's sources,
  * destinations and amounts, ARP, an LFO's or the S&H's VIEW, an effect); a panel knob turned shows its value at the
  * bottom for a moment. Every knob: drag (Shift: fine), double-click (its default), the wheel; right-click: the host's
  * own menu for it (MIDI learn, automation). */
@@ -138,11 +138,20 @@ public:
     explicit Lcd(Shell &s) : shell(s) {}
     void paint(juce::Graphics &) override;
     void mouseDown(const juce::MouseEvent &) override;
+    void mouseDrag(const juce::MouseEvent &) override;
+    void mouseUp(const juce::MouseEvent &) override;
+    void mouseDoubleClick(const juce::MouseEvent &) override;
     void mouseWheelMove(const juce::MouseEvent &, const juce::MouseWheelDetails &) override;
     bool refresh();
     static constexpr int DW = 320, DH = 96;
 private:
     Shell &shell;
+    /* the matrix pages: a click on a slot's cell takes it in hand (SOURCE, DESTINATION: their list; AMOUNT: drag) */
+    int cellAt(juce::Point<int> p, int &row) const;   /* the slot (-1: none), row 0 SRC, 1 DST, 2 AMT */
+    int amtParam = -1;
+    float amtFrom = 0.0f;
+    int dragY = 0;
+    bool dragged = false;
     juce::String key, shownKey;
     juce::Image dots;
     void compose();
@@ -162,7 +171,7 @@ private:
     void at(const juce::MouseEvent &);
 };
 
-/* the panel: every part placed twice - where it stands on the long top, where it stands in the compact view */
+/* the panel: every part placed twice - where it stands on the long top, where it stands in two rows */
 class PanelView : public juce::Component
 {
 public:
@@ -172,6 +181,7 @@ public:
     void renderFaceNow(float scale);
     void setLayout(bool compact);
     void setFinish(int f);                   /* the coat made again */
+    void setTint(int t);                     /* NEON CYAN (0) or NEON ORANGE (1): the coat made again */
     bool isCompact() const { return compact; }
     float width() const { return compact ? WC : W; }
     float height() const { return compact ? HC : H; }
@@ -186,12 +196,13 @@ public:
     std::vector<Button *> buttons;
     std::vector<Knob *> softKnobs;
     szoom::Sharp sharp;
-    static constexpr float W = 4000.0f, H = 960.0f, WC = 2690.0f, HC = 1425.0f;
+    static constexpr float W = 2915.0f, H = 1690.0f, WC = 2915.0f, HC = 1690.0f;   /* (one format, about 16:9) */
     bool lightsStill = false;
 private:
     Shell &shell;
     bool compact = false;
     int finish = 0;
+    int tint = 0;                            /* (the fields: 0 NEON CYAN, 1 NEON ORANGE) */
     juce::Point<float> off;                  /* (while building: what the two-row view moves the part being placed by) */
     template <class T> struct Two { T n, c; const T &at(bool k) const { return k ? c : n; } };
     std::vector<std::unique_ptr<juce::Component>> owned;
@@ -239,10 +250,6 @@ private:
     int groupNow = 1;
     void tab(float cx, float cy, const juce::String &s, int ink, bool zoomable = false, juce::Rectangle<float> area = {});
     void line(float x0, float y0, float x1, float y1, float w, int ink) { lines.push_back({ { { x0, y0, x1, y1 }, { x0 + off.x, y0 + off.y, x1 + off.x, y1 + off.y } }, w, ink }); }
-    std::vector<Two<juce::Rectangle<float>>> faderSlots;
-    class PFader *fader(std::function<int()> t, const juce::String &label, float x, float y, float h, float labelDy = 0.0f);
-    /* a section's name, left, a line after it to the field's edge; zoomArea: a click on it shows that area large */
-    void title(float x, float y, const juce::String &s, int ink, float lineTo, juce::Rectangle<float> zoomArea = {});
     void build();
     void composeFace(float s);
     void startUpgrade(float s);
@@ -326,6 +333,7 @@ public:
     void setFinish(int f);
     void setLcd(int c);
     int finish() const { return proc.uiFinish.load(); }
+    void setTint(int t);
     std::function<void()> onLayout;
 
     /* the display's page: what the soft knobs set */

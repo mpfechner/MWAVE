@@ -5,6 +5,8 @@ into main the release is made by itself (auto-release.yml), the downloads are bu
 the Discord post follow.
 
 ## Unreleased
+[minor] New look: silver metal with neon fields grown round the controls, in the spirit of the original's panel - NEON CYAN, or NEON ORANGE with the new ORANGE key. Knobs as on the original (deep flutes, flat white caps, a white dot as pointer), larger print everywhere, a 90s logo, one 16:9 window with the ribbon long along the bottom.
+- Mod matrix on the display: click a slot's SRC or DST for its list, drag its AMT up and down (Shift: fine, double-click: none). A click on the matrix no longer opens the programs - only the display's top line does there. (Thanks Emiliohlz22!)
 
 ## 0.1.6
 - Fix: turning the chorus mix up from zero no longer clicks: its line keeps taking the sound while it is out.
