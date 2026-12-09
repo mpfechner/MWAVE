@@ -34,6 +34,9 @@ juce::AudioProcessorValueTreeState::ParameterLayout DrProcessor::createLayout()
                 juce::AudioParameterFloatAttributes().withStringFromValueFunction([i](float v, int) { return drValueText(i, v); })));
         }
     }
+    /* VCM (not part of a sound: the instrument's own voice cards, for every sound; 0 = off) */
+    layout.add(std::make_unique<juce::AudioParameterFloat>(juce::ParameterID{ "vcm", 1 }, "VCM", juce::NormalisableRange<float>(0.0f, 100.0f, 1.0f), 0.0f,
+                                                           juce::AudioParameterFloatAttributes().withLabel("%")));
     return layout;
 }
 
@@ -231,6 +234,7 @@ void DrProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::MidiBuffe
     const juce::ScopedTryLock sl(stateLock);
     int n = buffer.getNumSamples();
     if (!sl.isLocked()) { buffer.clear(); return; }
+    if (auto *vcmp = apvts.getRawParameterValue("vcm")) dr_vcm(engine, vcmp->load() / 100.0f);   /* (VCM) */
     sendParams(false);
     if (panicRequest.exchange(0)) { dr_all_off(engine); for (auto &k : keyDown) k.store(false); }
     /* the host's tempo and place (the arpeggiator, the synced LFOs and delay) */

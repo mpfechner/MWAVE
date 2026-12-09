@@ -5,6 +5,9 @@ into main the release is made by itself (auto-release.yml), the downloads are bu
 the Discord post follow.
 
 ## Unreleased
+- New: VCM (the programs menu): every voice gets its own small, fixed character - a few cents off, a filter a little brighter or darker, a touch louder or quieter - like a real instrument built from voice cards. OFF by default, so existing sounds stay as they are
+- New: CLAP version in every download (Windows: put the .clap into C:\Program Files\Common Files\CLAP, Linux: ~/.clap; the Mac installer does it for you)
+<!-- no-announce -->
 
 ## 0.2.2
 - Fader page tidied up: the display sits big in the first row (as large as on the panel), the LED switches stacked in pairs, longer faders, larger print; the help key no longer covers the display

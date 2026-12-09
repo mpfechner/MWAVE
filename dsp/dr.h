@@ -154,6 +154,7 @@ void dr_ch_pressure(dr_t *u, int ch, float v);
 void dr_ch_slide(dr_t *u, int ch, float v);        /* CC 74 on the note's channel, 0..1 */
 void dr_all_off(dr_t *u);
 void dr_render(dr_t *u, float *l, float *r, int n);
+void dr_vcm(dr_t *u, float amount);   /* VCM 0..1: each voice its own fixed character (0: all alike) */
 
 /* for the panel */
 int dr_active(const dr_t *u);
