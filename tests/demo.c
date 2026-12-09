@@ -136,6 +136,25 @@ int main(int argc, char **argv)
     dr_note_on_ch(u, 2, 60, 0.8f); dr_ch_bend(u, 2, 12.0f);
     stat_t s = run(u, l, r, SR / 2);
     CHECK(!s.nan && s.rms > 0.003, "mpe");
+    /* VCM: off = the sound as before; on = the voices differ, and the same voice sounds the same again */
+    {
+        const int M = SR / 2;
+        float *a = calloc((size_t)M, sizeof(float)), *b = calloc((size_t)M, sizeof(float)), *c = calloc((size_t)M, sizeof(float));
+        float *o[3] = { a, b, c };
+        for (int k = 0; k < 3; k++) {
+            dr_t *w = dr_new(SR);
+            dr_vcm(w, k ? 1.0f : 0.0f);
+            dr_note_on(w, 60, 0.8f); dr_note_on(w, 64, 0.8f); dr_note_on(w, 67, 0.8f);
+            for (int i = 0; i < M; i += 256) dr_render(w, o[k] + i, r + i, M - i < 256 ? M - i : 256);
+            dr_free(w);
+        }
+        double d1 = 0, d2 = 0;
+        for (int i = 0; i < M; i++) { d1 += fabs((double)a[i] - b[i]); d2 += fabs((double)b[i] - c[i]); }
+        printf("VCM: off vs on %.3f, on vs on again %.6f\n", d1, d2);
+        CHECK(d1 > 0.5, "vcm changes nothing");
+        CHECK(d2 == 0.0, "vcm not repeatable");
+        free(a); free(b); free(c);
+    }
     printf("\nworst cpu %.1f %% of one core (16 voices)\n%s\n", worst, fails ? "SOME TESTS FAILED" : "all tests passed");
     dr_free(u);
     free(l); free(r);
