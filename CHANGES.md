@@ -5,6 +5,8 @@ into main the release is made by itself (auto-release.yml), the downloads are bu
 the Discord post follow.
 
 ## Unreleased
+
+## 0.2.3
 - New: VCM (the programs menu): every voice gets its own small, fixed character - a few cents off, a filter a little brighter or darker, a touch louder or quieter - like a real instrument built from voice cards. OFF by default, so existing sounds stay as they are
 - New: CLAP version in every download (Windows: put the .clap into C:\Program Files\Common Files\CLAP, Linux: ~/.clap; the Mac installer does it for you)
 <!-- no-announce -->
