@@ -93,16 +93,16 @@ void PLeds::paint(juce::Graphics &g)
     int sel = (int)std::lround(value());
     g.setFont(Fonts::get().print(21.0f));
     for (int i = 0; i < names.size(); i++) {
-        float y = 9.0f + ROW * (float)i;
-        dr_art::led(g, { 9.0f, y }, 4.0f, C_LED, i == sel ? 1.0f : 0.0f);
+        float y = PAD + 9.0f + ROW * (float)i;
+        dr_art::led(g, { PAD + 9.0f, y }, 4.0f, C_LED, i == sel ? 1.0f : 0.0f);
         g.setColour(i == sel ? C_INK : C_INK.withAlpha(0.6f));
-        g.drawText(names[i], juce::Rectangle<float>(20.0f, y - 9.0f, (float)getWidth() - 20.0f, 18.0f), juce::Justification::centredLeft);
+        g.drawText(names[i], juce::Rectangle<float>(PAD + 20.0f, y - 9.0f, (float)getWidth() - PAD - 20.0f, 18.0f), juce::Justification::centredLeft);
     }
 }
 void PLeds::mouseDown(const juce::MouseEvent &e)
 {
     if (hostMenu(e)) return;
-    int i = juce::jlimit(0, names.size() - 1, (int)(e.position.y / ROW));
+    int i = juce::jlimit(0, names.size() - 1, (int)((e.position.y - PAD) / ROW));
     begin(); setValue((float)i); end();
     repaint();
 }
@@ -267,13 +267,13 @@ void Palette::layout(float width, float height)
                     addAndMakeVisible(*f); ctrls.push_back(std::move(f));
                 } else if (c.kind == 1) {
                     auto l = std::make_unique<PLeds>(shell, c.p(), c.l, c.names);
-                    l->setBounds((int)(cx + 4), (int)(cy + 32), (int)(cw - 6), (int)(PLeds::ROW * (float)c.names.size()) + 4);
+                    l->setBounds((int)(cx + 4 - PLeds::PAD), (int)(cy + 32 - PLeds::PAD), (int)(cw - 6 + PLeds::PAD), (int)(PLeds::ROW * (float)c.names.size() + 4 + 2 * PLeds::PAD));
                     labels.push_back({ { cx + cw * 0.5f, cy + 16.0f }, c.l });
                     const int below = l->getBottom();
                     addAndMakeVisible(*l); ctrls.push_back(std::move(l));
                     if (c.p2) {
                         auto l2 = std::make_unique<PLeds>(shell, c.p2(), c.l2, c.names2);
-                        l2->setBounds((int)(cx + 4), below + 40, (int)(cw - 6), (int)(PLeds::ROW * (float)c.names2.size()) + 4);
+                        l2->setBounds((int)(cx + 4 - PLeds::PAD), below + 40 - (int)PLeds::PAD, (int)(cw - 6 + PLeds::PAD), (int)(PLeds::ROW * (float)c.names2.size() + 4 + 2 * PLeds::PAD));
                         labels.push_back({ { cx + cw * 0.5f, (float)below + 26.0f }, c.l2 });
                         addAndMakeVisible(*l2); ctrls.push_back(std::move(l2));
                     }

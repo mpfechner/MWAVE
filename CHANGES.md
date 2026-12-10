@@ -5,6 +5,7 @@ into main the release is made by itself (auto-release.yml), the downloads are bu
 the Discord post follow.
 
 ## Unreleased
+- Fix: FADERS page - a lit LED's glow is no longer cut off at the list's edge
 - [minor] Delay: ping-pong now even on both sides, new PONG-PING mode, the right side at its own time (3/4, 2/3, 1/2 … 2x), and a MONO switch – on the fader page and the DELAY page
 
 ## 0.2.3
