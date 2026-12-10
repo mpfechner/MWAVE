@@ -1,4 +1,4 @@
-# Builds OASE for Windows (VST3), the Mac (VST3, AU, Standalone; Universal) and Linux (VST3, LV2,
+# Builds MWave for Windows (VST3), the Mac (VST3, AU, Standalone; Universal) and Linux (VST3, LV2,
 # Standalone) on every push, checks it with pluginval, runs the engine's tests and renders the panel.
 # The zips are under the run's "Artifacts"; a tag v* (or a release published on GitHub) also puts them in its release.
 # Mac runners are scarce (a few at a time for the whole account): the Mac builds only on a release (tag, release,
@@ -78,7 +78,7 @@ jobs:
           ./demo
       - uses: actions/upload-artifact@v4
         with:
-          name: OASE-demo-sounds
+          name: MWave-demo-sounds
           path: tests/out/*.wav
 
   # the panel as pictures (tools/render): the look, checked without a DAW
@@ -103,9 +103,10 @@ jobs:
           $r shots/zoom-osc1.png 1 0.5 wide "OSC 1"
           # the window's size kept; the keys, the pages, COMPARE; nothing on the panel in another's way
           xvfb-run -a build-render/dr_ui_test_artefacts/Release/dr_ui_test || build-render/dr_ui_test_artefacts/Release/dr_ui_test
+          xvfb-run -a build-render/dr_ui_test_artefacts/Release/dr_ui_test --preset-import
       - uses: actions/upload-artifact@v4
         with:
-          name: OASE-panel
+          name: MWave-panel
           path: shots/*.png
 
   build:
@@ -139,7 +140,7 @@ jobs:
             try { Invoke-WebRequest -Uri https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_Windows.zip -OutFile pluginval.zip; Expand-Archive pluginval.zip -DestinationPath pluginval; break }
             catch { if ($i -eq 6) { throw }; Start-Sleep -Seconds 10 }
           }
-          $p = Start-Process -FilePath pluginval/pluginval.exe -ArgumentList '--strictness-level','8','--timeout-ms','600000','--output-dir','pluginval-log','--validate','"build/Oase_artefacts/Release/VST3/OASE.vst3"' -Wait -PassThru -NoNewWindow
+          $p = Start-Process -FilePath pluginval/pluginval.exe -ArgumentList '--strictness-level','8','--timeout-ms','600000','--output-dir','pluginval-log','--validate','"build/MWave_artefacts/Release/VST3/MWave.vst3"' -Wait -PassThru -NoNewWindow
           Get-ChildItem pluginval-log -ErrorAction SilentlyContinue | ForEach-Object { Get-Content $_.FullName | Select-Object -Last 60 }
           if ($p.ExitCode -ne 0) { throw "pluginval failed ($($p.ExitCode))" }
 
@@ -150,7 +151,7 @@ jobs:
           curl -fsSL --retry 6 --retry-all-errors --retry-delay 10 -o pluginval.zip https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_Linux.zip
           unzip -q pluginval.zip
           for i in 1 2 3; do
-            xvfb-run -a ./pluginval --strictness-level 8 --timeout-ms 600000 --validate "build/Oase_artefacts/Release/VST3/OASE.vst3" && exit 0
+            xvfb-run -a ./pluginval --strictness-level 8 --timeout-ms 600000 --validate "build/MWave_artefacts/Release/VST3/MWave.vst3" && exit 0
             echo "::warning::pluginval try $i did not pass"
           done
           exit 1
@@ -159,12 +160,12 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $a = "build/Oase_artefacts/Release"
+          $a = "build/MWave_artefacts/Release"
           $v = (Get-Content VERSION -Raw).Trim()
-          $o = "OASE-$v-Windows"
+          $o = "MWave-$v-Windows"
           New-Item -ItemType Directory -Force $o | Out-Null
-          Copy-Item -Recurse "$a/VST3/OASE.vst3" $o/
-          Copy-Item -Recurse "$a/CLAP/OASE.clap" $o/
+          Copy-Item -Recurse "$a/VST3/MWave.vst3" $o/
+          Copy-Item -Recurse "$a/CLAP/MWave.clap" $o/
           Copy-Item README.md $o/
           Compress-Archive -Path $o -DestinationPath "$o.zip"
 
@@ -174,20 +175,20 @@ jobs:
         shell: bash
         run: |
           mkdir -p ~/Library/Audio/Plug-Ins/Components
-          cp -R "build/Oase_artefacts/Release/AU/OASE.component" ~/Library/Audio/Plug-Ins/Components/
+          cp -R "build/MWave_artefacts/Release/AU/MWave.component" ~/Library/Audio/Plug-Ins/Components/
           killall -9 AudioComponentRegistrar || true
-          auval -v aumu Oase Swtd
+          auval -v aumu MWav Swtd
 
       - name: package (macOS)
         if: runner.os == 'macOS'
         shell: bash
         run: |
-          a="build/Oase_artefacts/Release"
-          o=OASE-$(tr -d ' \r\n' < VERSION)-macOS
+          a="build/MWave_artefacts/Release"
+          o=MWave-$(tr -d ' \r\n' < VERSION)-macOS
           mkdir -p $o
-          cp -R "$a/VST3/OASE.vst3" "$a/CLAP/OASE.clap" "$a/AU/OASE.component" "$a/Standalone/OASE.app" $o/
+          cp -R "$a/VST3/MWave.vst3" "$a/CLAP/MWave.clap" "$a/AU/MWave.component" "$a/Standalone/MWave.app" $o/
           for b in $o/*.vst3 $o/*.clap $o/*.component $o/*.app; do codesign --force --deep -s - "$b"; done
-          lipo -info "$o/OASE.vst3/Contents/MacOS/OASE"
+          lipo -info "$o/MWave.vst3/Contents/MacOS/MWave"
           cp README.md $o/
           ditto -c -k --sequesterRsrc --keepParent $o $o.zip
           # the installer: VST3, AU and app in their folders, no xattr step (packaging/macos/build_pkg.sh)
@@ -197,20 +198,20 @@ jobs:
         if: runner.os == 'Linux'
         shell: bash
         run: |
-          a="build/Oase_artefacts/Release"
-          o=OASE-$(tr -d ' \r\n' < VERSION)-Linux
+          a="build/MWave_artefacts/Release"
+          o=MWave-$(tr -d ' \r\n' < VERSION)-Linux
           mkdir -p $o
-          cp -R "$a/VST3/OASE.vst3" "$a/CLAP/OASE.clap" "$a/LV2/OASE.lv2" "$a/Standalone/OASE" $o/
+          cp -R "$a/VST3/MWave.vst3" "$a/CLAP/MWave.clap" "$a/LV2/MWave.lv2" "$a/Standalone/MWave" $o/
           cp README.md $o/
           tar czf $o.tar.gz $o
 
       - uses: actions/upload-artifact@v4
         with:
-          name: OASE-${{ matrix.name }}
+          name: MWave-${{ matrix.name }}
           path: |
-            OASE-*.zip
-            OASE-*.tar.gz
-            OASE-*.pkg
+            MWave-*.zip
+            MWave-*.tar.gz
+            MWave-*.pkg
 
       - name: release
         if: (startsWith(github.ref, 'refs/tags/v') && (github.event_name == 'release' || github.event_name == 'push' || github.event_name == 'workflow_dispatch')) || inputs.release_tag != ''
@@ -218,9 +219,9 @@ jobs:
         with:
           tag_name: ${{ inputs.release_tag || github.ref_name }}
           files: |
-            OASE-*.zip
-            OASE-*.tar.gz
-            OASE-*.pkg
+            MWave-*.zip
+            MWave-*.tar.gz
+            MWave-*.pkg
 
   # a release whose Mac build never got a Mac (GitHub's Apple Silicon Macs all busy): the Mac again, on an Intel Mac
   mac-fallback:

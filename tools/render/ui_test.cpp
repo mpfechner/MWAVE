@@ -4,6 +4,7 @@
  * and back, each its own size; the section zoom; FADERS; the finish and the display kept; the display's pages and the
  * soft knobs; COMPARE; a new program keeps the instrument's settings; nothing printed on the panel runs into a knob, a
  * key or other print (both views).        dr_ui_test                                                                */
+#include <filesystem>
 #include "../../src/PluginEditor.h"
 #include <cstdio>
 
@@ -27,9 +28,46 @@ static void overlaps(dr_ui::PanelView &pv, const char *view)
     check(n == 0, w.toRawUTF8());
 }
 
-int main()
+int main(int argc, char **argv)
 {
     juce::ScopedJuceInitialiser_GUI gui;
+    if (argc == 2 && juce::String(argv[1]) == "--preset-import") {
+        DrProcessor proc;
+        check(proc.getName() == "MWave", "processor publishes the MWave name");
+        check(DrProcessor::presetFolder().getParentDirectory().getFileName() == "MWave",
+              "user preset storage belongs to MWave");
+
+        // Use a private directory so the test cannot read or overwrite user patches.
+        const juce::File temp(juce::String(std::filesystem::temp_directory_path().u8string()));
+        const auto folder = temp.getNonexistentChildFile("mwave-preset-import", "");
+        const auto created = folder.createDirectory();
+        if (created.failed()) {
+            std::fprintf(stderr, "%s\n", created.getErrorMessage().toRawUTF8());
+            return 1;
+        }
+        const auto legacy = folder.getChildFile("01-legacy.slova");
+        const auto native = folder.getChildFile("02-native.slova");
+        juce::XmlElement oldPatch("OASEPROGRAM");
+        oldPatch.setAttribute("name", "OASE example");
+        oldPatch.setAttribute("o1_semi", 31);
+        oldPatch.setAttribute("voices", 0);
+        juce::XmlElement newPatch("MWAVEPROGRAM");
+        newPatch.setAttribute("name", "MWave example");
+        newPatch.setAttribute("o1_semi", 19);
+        check(oldPatch.writeTo(legacy), "wrote legacy preset fixture");
+        check(newPatch.writeTo(native), "wrote native preset fixture");
+        proc.loadUserPresets(folder);
+        check(proc.numPatches() == DR_NPRESETS + 2, "both preset formats were read");
+        proc.loadPatch(DR_NPRESETS);
+        check(proc.patchName(proc.currentPatch()) == "OASE example" && proc.value(P_O1_SEMI) == 31,
+              "legacy name and parameter ID were imported");
+        check(proc.value(P_VOICES) == dr_param_info(P_VOICES)->def, "import preserves instrument voice setting");
+        proc.loadPatch(DR_NPRESETS + 1);
+        check(proc.patchName(proc.currentPatch()) == "MWave example" && proc.value(P_O1_SEMI) == 19,
+              "native preset uses the same parameter IDs");
+        folder.deleteRecursively();
+        return fails ? 1 : 0;
+    }
     const int W = (int)dr_ui::PanelView::WC, H = (int)dr_ui::PanelView::HC;   /* (one format: the two rows) */
     (void)H;
     juce::MemoryBlock state;

@@ -1,10 +1,11 @@
-# OASE – changes
+# MWave – changes
 
 The newest first. Pull requests write their notes under "## Unreleased" and leave VERSION alone: after the merge
 into main the release is made by itself (auto-release.yml), the downloads are built into it, and the website and
 the Discord post follow.
 
 ## Unreleased
+- MWave now installs alongside OASE with its own plug-in identity and user program folder. Copy existing OASE .slova programs into the MWave folder to import them.
 
 ## 0.3.0
 - Fix: FADERS page - a lit LED's glow is no longer cut off at the list's edge

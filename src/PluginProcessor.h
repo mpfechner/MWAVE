@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MPL-2.0
  * Copyright (C) 2026 swtdr34mz (OASE) */
-/* OASE as a plugin (VST3; AU on the Mac; LV2 on Linux) and a standalone app: the engine (dsp/dr.h), its
+/* MWave as a plugin (VST3; AU on the Mac; LV2 on Linux) and a standalone app: the engine (dsp/dr.h), its
  * parameters for the host (automation, MIDI learn through the host, saved with the project), the factory programs as
  * the host's programs, MIDI in (MPE too), the host's tempo, the user's own programs, COMPARE, the phone remote. */
 #pragma once
@@ -24,7 +24,7 @@ public:
     juce::AudioProcessorEditor *createEditor() override;
     bool hasEditor() const override { return true; }
 
-    const juce::String getName() const override { return "OASE"; }
+    const juce::String getName() const override { return "MWave"; }
     bool acceptsMidi() const override { return true; }
     bool producesMidi() const override { return false; }
     bool isMidiEffect() const override { return false; }
@@ -46,11 +46,11 @@ public:
     void getStateInformation(juce::MemoryBlock &destData) override;
     void setStateInformation(const void *data, int sizeInBytes) override;
 
-    /* the user's own programs: files in Documents/OASE/Programs, after the factory ones */
+    /* the user's own programs: files in Documents/MWave/Programs, after the factory ones */
     struct UserPreset { juce::String name; std::vector<float> v; };
     std::vector<UserPreset> userPresets;
     static juce::File presetFolder();
-    void loadUserPresets();
+    void loadUserPresets(const juce::File &folder = presetFolder());
     int savePreset(const juce::String &name);
     void programValues(int index, std::vector<float> &v);
     /* COMPARE: the program as it was stored, against the one being edited */
@@ -111,7 +111,7 @@ private:
 
 public:
     /* the phone remote (swtd-remote/): the main controls from a phone on the Wi-Fi */
-    swtd::remote::Remote remote{"OASE", juce::Colour(0xffd9b56a), this};
+    swtd::remote::Remote remote{"MWave", juce::Colour(0xffd9b56a), this};
 
 private:
     void setupRemote();

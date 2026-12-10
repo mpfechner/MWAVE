@@ -104,7 +104,7 @@ void DrProcessor::setupRemote()
 
 static juce::File settingsFile()
 {
-    return juce::File::getSpecialLocation(juce::File::userDocumentsDirectory).getChildFile("OASE").getChildFile("settings.xml");
+    return juce::File::getSpecialLocation(juce::File::userDocumentsDirectory).getChildFile("MWave").getChildFile("settings.xml");
 }
 float DrProcessor::lastScale(bool compact)
 {
@@ -124,7 +124,7 @@ int DrProcessor::lastLook(const char *what, int def)
 }
 void DrProcessor::rememberTint(int t)
 {
-    juce::XmlElement xml("OASESETTINGS");
+    juce::XmlElement xml("MWAVESETTINGS");
     if (auto old = juce::XmlDocument::parse(settingsFile())) xml = *old;
     xml.setAttribute("uiTint", t);
     settingsFile().getParentDirectory().createDirectory();
@@ -132,7 +132,7 @@ void DrProcessor::rememberTint(int t)
 }
 void DrProcessor::rememberLook(int finish, int lcd)
 {
-    juce::XmlElement xml("OASESETTINGS");
+    juce::XmlElement xml("MWAVESETTINGS");
     if (auto old = juce::XmlDocument::parse(settingsFile())) xml = *old;
     xml.setAttribute("uiFinish", finish);
     xml.setAttribute("uiLcd", lcd);
@@ -146,7 +146,7 @@ int DrProcessor::lastPalette()
 }
 void DrProcessor::rememberUi(float s, float sc, int layout, int palette)
 {
-    juce::XmlElement xml("OASESETTINGS");
+    juce::XmlElement xml("MWAVESETTINGS");
     if (auto old = juce::XmlDocument::parse(settingsFile())) xml = *old;
     xml.setAttribute("uiScale", (double)juce::jlimit(0.15f, 1.0f, s));
     xml.setAttribute("uiScaleCompact", (double)juce::jlimit(0.15f, 1.0f, sc));
@@ -348,19 +348,19 @@ const juce::String DrProcessor::getProgramName(int index)
 
 juce::File DrProcessor::presetFolder()
 {
-    return juce::File::getSpecialLocation(juce::File::userDocumentsDirectory).getChildFile("OASE").getChildFile("Programs");
+    return juce::File::getSpecialLocation(juce::File::userDocumentsDirectory).getChildFile("MWave").getChildFile("Programs");
 }
 
-void DrProcessor::loadUserPresets()
+void DrProcessor::loadUserPresets(const juce::File &folder)
 {
     userPresets.clear();
-    auto files = presetFolder().findChildFiles(juce::File::findFiles, false, "*.slova");
+    auto files = folder.findChildFiles(juce::File::findFiles, false, "*.slova");
     files.sort();
     std::vector<float> def((size_t)DR_NPARAM);
     dr_preset_values(0, def.data());
     for (auto &f : files)
         if (auto xml = juce::XmlDocument::parse(f)) {
-            if (!xml->hasTagName("OASEPROGRAM")) continue;
+            if (!xml->hasTagName("MWAVEPROGRAM") && !xml->hasTagName("OASEPROGRAM")) continue;
             UserPreset u;
             u.name = xml->getStringAttribute("name", f.getFileNameWithoutExtension());
             u.v.resize((size_t)DR_NPARAM);
@@ -375,7 +375,7 @@ int DrProcessor::savePreset(const juce::String &name)
 {
     auto clean = name.trim().substring(0, 16);
     if (clean.isEmpty()) return -1;
-    juce::XmlElement xml("OASEPROGRAM");
+    juce::XmlElement xml("MWAVEPROGRAM");
     xml.setAttribute("name", clean);
     xml.setAttribute("version", 1);
     for (int i = 0; i < P_INSTRUMENT; i++) xml.setAttribute(dr_param_info(i)->id, (double)value(i));

@@ -715,7 +715,7 @@ void PanelView::paintFace(juce::Graphics &g, const juce::Image &coat, juce::Rect
         auto r = ribbonR.at(k);
         dr_art::recess(g, r.expanded(8.0f, 6.0f), 12.0f, 4.0f);
     }
-    /* the brand, 90s style: a big cyan "SD" with speed cuts through it, OASE across in chrome italics with a black rim -
+    /* the brand, 90s style: a big cyan "SD" with speed cuts through it, MWave across in chrome italics with a black rim -
        a sticker put on thirty years ago: the colours gone flat and a little grey, the chrome dull and yellowed, dirt in
        its edge, rubbed through where hands slid over it; round it the metal scuffed, fine scratches, nothing staged */
     {
@@ -756,7 +756,7 @@ void PanelView::paintFace(juce::Graphics &g, const juce::Image &coat, juce::Rect
         juce::Path sd = shape("SD", F.heading(r.getHeight() * 1.25f), 1.12f, -0.30f);
         sd.scaleToFit(r.getX() + r.getWidth() * 0.16f, r.getY() - r.getHeight() * 0.12f, r.getWidth() * 0.74f, r.getHeight() * 1.12f, true);
         auto sb = sd.getBounds();
-        juce::Path name = shape("OASE", F.heading(r.getHeight() * 0.42f).withExtraKerningFactor(0.06f), 1.6f, -0.30f);
+        juce::Path name = shape("MWave", F.heading(r.getHeight() * 0.42f).withExtraKerningFactor(0.06f), 1.6f, -0.30f);
         name.scaleToFit(r.getX(), r.getCentreY() - r.getHeight() * 0.2f, r.getWidth(), r.getHeight() * 0.38f, true);
         auto nb = name.getBounds();
         juce::Path both(sd);
@@ -785,7 +785,7 @@ void PanelView::paintFace(juce::Graphics &g, const juce::Image &coat, juce::Rect
             g.setColour(juce::Colours::white.withAlpha(0.1f));
             g.strokePath(sd, juce::PathStrokeType(1.2f), juce::AffineTransform::translation(-1.2f, -1.2f));
         }
-        /* OASE: chrome print gone dull - its bands soft, the white yellowed, a black rim */
+        /* MWave: chrome print gone dull - its bands soft, the white yellowed, a black rim */
         g.setColour(juce::Colour(0x38000000));
         g.fillPath(name, juce::AffineTransform::translation(6.0f, 7.0f));
         g.setColour(juce::Colour(0xff15181a));

@@ -400,8 +400,8 @@ void Palette::paint(juce::Graphics &g)
             b.setColour(C_INK.withAlpha(0.7f)); b.drawRoundedRectangle(r.reduced(4.0f), 14.0f, 2.0f);
             auto hf = Fonts::get().heading(40.0f);
             b.setFont(hf);
-            b.setColour(Colour(0x22000000)); b.drawSingleLineText("OASE", (int)(r.getX() + 30.6f), (int)(r.getCentreY() + 6.6f));
-            b.setColour(C_INK); b.drawSingleLineText("OASE", (int)(r.getX() + 30), (int)(r.getCentreY() + 6));
+            b.setColour(Colour(0x22000000)); b.drawSingleLineText("MWave", (int)(r.getX() + 30.6f), (int)(r.getCentreY() + 6.6f));
+            b.setColour(C_INK); b.drawSingleLineText("MWave", (int)(r.getX() + 30), (int)(r.getCentreY() + 6));
             auto pf = Fonts::get().print(17.0f);
             b.setFont(pf);
             b.setColour(C_INK.withAlpha(0.8f));

@@ -7,7 +7,7 @@
    - swtd::ValueEntry: Cmd/Ctrl-click a control, type its value (Enter), Esc or a click elsewhere closes.
    - swtd::HelpButton: a small round "?" with: Open the manual (the homepage's /manuals/<slug>/), Tooltips on / off
      and, in a plugin with section zoom (help.withZoom()), Section zoom on / off. The switches are one setting for
-     all the plugins (Documents/../swtdr34mz/help.settings); both on by default. The editor asks
+     MWave (mwave-help.settings); both on by default. The editor asks
      swtd::HelpSettings::zoom() before it opens a zoomed section.
 
    Use (in the editor):   swtd::Tips tips { this, "aria", kTips };    (a member, after the panel; then in the
@@ -32,7 +32,7 @@ struct HelpSettings {
     {
         static juce::PropertiesFile f([] {
             juce::PropertiesFile::Options o;
-            o.applicationName = "help"; o.folderName = "swtdr34mz"; o.filenameSuffix = ".settings";
+            o.applicationName = "mwave-help"; o.folderName = "swtdr34mz"; o.filenameSuffix = ".settings";
             o.osxLibrarySubFolder = "Application Support";
             return o; }());
         return f;

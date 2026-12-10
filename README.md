@@ -1,4 +1,6 @@
-# OASE
+# MWave
+
+MWave is an independent fork of OASE by **swtdr34mz**. The OASE synthesis engine and factory programs are included under the [Mozilla Public License 2.0](LICENSE).
 
 A big analog-style polysynth by **swtdr34mz**, a desktop instrument without keys: two oscillators per voice with their waves switched in together, a sub under each, ring and noise,
 FILTER 1 (2-pole, low / high / band pass at once) and FILTER 2 (4-pole) fed from the mix, FILTER 1's notch or its band
@@ -6,7 +8,7 @@ pass, the output mix, three seven-stage envelopes with LOOP, three LFOs and a sa
 matrix, poly / mono / unison, the ribbon, the arpeggiator and five effects – up to 32 voices, MPE.
 VST3 for Windows, VST3 / AU / Standalone for the Mac (with an installer), VST3 / LV2 / Standalone for Linux.
 
-![OASE](docs/panel.png)
+![Original OASE panel, for reference](docs/panel.png)
 
 ## Klang
 
@@ -42,10 +44,33 @@ VST3 for Windows, VST3 / AU / Standalone for the Mac (with an installer), VST3 /
   blaues Display) – alles wird gespeichert.
 - Klick auf einen Sektionsnamen vergrößert die Sektion. Rechtsklick auf einen Regler: das Menü der DAW (MIDI Learn).
   CC 74 verschiebt die Filter um die Knopfstellung herum. Tooltips und **?** oben in der Mitte.
-- **STORE** speichert eigene Programme (Documents/OASE/Programs).
+- **STORE** speichert eigene Programme (Documents/MWave/Programs).
+
+## Installation alongside OASE
+
+The builds produce `MWave.vst3`, `MWave.clap`, `MWave.component` (macOS), `MWave.lv2` (Linux), and the MWave standalone app or executable. Install them alongside the corresponding OASE bundles. Keep OASE installed for DAW projects that reference its original plug-in IDs.
+
+The macOS installer stages only MWave bundles and can install for the current user or for all users. It puts the bundles under `Library/Audio/Plug-Ins/VST3/SWTDR34MZ`, `Library/Audio/Plug-Ins/Components`, and `Library/Audio/Plug-Ins/CLAP`, with the standalone app under `Applications`. For a per-user install these paths are under your home folder.
+
+| Format | Identity |
+| --- | --- |
+| AU | Music Device, subtype `MWav`, manufacturer `Swtd` |
+| VST3 | JUCE class IDs derived from manufacturer `Swtd` and plug-in code `MWav` |
+| CLAP and macOS bundles | `io.github.mpfechner.mwave` |
+| LV2 | `https://github.com/mpfechner/MWAVE` |
+
+### Importing OASE programs
+
+1. Create `Documents/MWave/Programs` if it does not exist.
+2. Copy the desired `.slova` files from `Documents/OASE/Programs` into that folder. Keep existing files when prompted unless you intend to replace them.
+3. Reopen MWave. The copied programs appear after the factory programs.
+
+MWave accepts OASE's `OASEPROGRAM` files and writes `MWAVEPROGRAM` files when you use STORE. The program files carry patch parameters. Instrument-wide settings and DAW automation remain with their original instance or project. For a manually migrated track, add MWave as a new instrument and recall the copied program there.
 
 ## Bauen
 
     cmake -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build --config Release
 
 Tests der Engine: `cd tests && cc -O2 -o demo demo.c ../dsp/*.c -lm && ./demo`
+
+Exact DSP regression tests and their build settings are described in [tests/REGRESSION.md](tests/REGRESSION.md).
