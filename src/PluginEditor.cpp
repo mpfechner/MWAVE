@@ -641,7 +641,7 @@ const Soft PAGES[NPAGE][8] = {
     /* DIST */ { { P_DST_TYPE, "Type" }, { P_DST_DRIVE, "Drive" }, { P_DST_TONE, "Tone" }, { P_DST_MIX, "Mix" }, { P_DST_LEVEL, "Level" }, { -1, "" }, { -1, "" }, { P_FX_ON, "FX" } },
     /* PHASER */ { { P_PH_RATE, "Rate" }, { P_PH_DEPTH, "Depth" }, { P_PH_FB, "Fdbk" }, { P_PH_MIX, "Mix" }, { -1, "" }, { -1, "" }, { -1, "" }, { P_FX_ON, "FX" } },
     /* CHORUS */ { { P_CH_MODE, "Mode" }, { P_CH_RATE, "Rate" }, { P_CH_DEPTH, "Depth" }, { P_CH_FB, "Fdbk" }, { P_CH_MIX, "Mix" }, { -1, "" }, { -1, "" }, { P_FX_ON, "FX" } },
-    /* DELAY */ { { P_DL_TIME, "Time" }, { P_DL_SYNC, "Sync" }, { P_DL_FB, "Fdbk" }, { P_DL_PING, "Mode" }, { P_DL_MIX, "Mix" }, { -1, "" }, { -1, "" }, { P_FX_ON, "FX" } },
+    /* DELAY */ { { P_DL_TIME, "Time" }, { P_DL_SYNC, "Sync" }, { P_DL_FB, "Fdbk" }, { P_DL_PING, "Mode" }, { P_DL_MIX, "Mix" }, { P_DL_RTIME, "R Time" }, { P_DL_MONO, "Mono" }, { P_FX_ON, "FX" } },
     /* REVERB */ { { P_RV_SIZE, "Size" }, { P_RV_PRE, "PreDly" }, { P_RV_DARK, "Dark" }, { P_RV_DAMP, "Damp" }, { P_RV_MIX, "Mix" }, { -1, "" }, { -1, "" }, { P_FX_ON, "FX" } },
 };
 const char *const TITLES[NPAGE] = { "Global", "Matrix source", "Matrix destination", "Matrix amount", "Arpeggiator", "LFO 1", "LFO 2",

@@ -5,6 +5,7 @@
  * in, diffused, eight lines that each wander a little - dense and soft) -> a limiter. Each reads its parameters straight
  * from the patch's; one whose mix is at zero costs nothing; EFFECTS OFF leaves them all out. */
 #pragma once
+#include "swtd_delay.h"
 
 typedef struct { float b0, b1, b2, a1, a2, z1, z2; } dr_bq_t;
 
@@ -18,7 +19,7 @@ typedef struct {
     /* chorus */
     float *cb[2]; int cbn, cbw; float cph, cfb[2], cmix_s;
     /* delay */
-    float *db[2]; int dbn, dbw; float dtime, dlpf[2], dmix_s;
+    swtd_delay_t dl; float dmix_s;   /* the shared delay (swtd-common) */
     /* reverb */
     float *pre[2]; int pren, prew;
     float *ap[8]; int apn[8], apw[8];                     /* the input's diffusers: four each side */

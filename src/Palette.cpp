@@ -228,7 +228,7 @@ void Palette::layout(float width, float height)
     secs.push_back({ "ARPEGGIATOR", { L(P_ARP_ON, "arp", OFFON), Sl(P_ARP_MODE, "mode", P_ARP_PATTERN, "pattern"), Sl(P_ARP_DIV, "division", P_ARP_RANGE, "range"),
                      F(P_ARP_GATE, "gate"), F(P_ARP_TEMPO, "tempo"), L2(P_ARP_SYNC, "host", OFFON, P_ARP_HOLD, "hold", OFFON) } });
     secs.push_back({ "EFFECTS", { L(P_FX_ON, "effects", OFFON), Sl(P_DST_TYPE, "distortion", P_CH_MODE, "chorus"), F(P_DST_DRIVE, "drive"), F(P_DST_MIX, "dist"),
-                     F(P_PH_RATE, "ph rate"), F(P_PH_MIX, "phaser"), F(P_CH_RATE, "ch rate"), F(P_CH_MIX, "chorus"), Sl(P_DL_SYNC, "delay sync", P_DL_PING, "delay mode"),
+                     F(P_PH_RATE, "ph rate"), F(P_PH_MIX, "phaser"), F(P_CH_RATE, "ch rate"), F(P_CH_MIX, "chorus"), Sl(P_DL_SYNC, "delay sync", P_DL_PING, "delay mode"), Sl(P_DL_RTIME, "r time"), L(P_DL_MONO, "mono", OFFON),
                      F(P_DL_TIME, "time"), F(P_DL_FB, "fdbk"), F(P_DL_MIX, "delay"), F(P_RV_SIZE, "size"), F(P_RV_DAMP, "damp"), F(P_RV_MIX, "reverb") } });
 
     /* the sections into rows (each as wide as the window lets it), each row spread to fill its width */

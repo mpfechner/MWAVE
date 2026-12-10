@@ -5,6 +5,7 @@ into main the release is made by itself (auto-release.yml), the downloads are bu
 the Discord post follow.
 
 ## Unreleased
+- [minor] Delay: ping-pong now even on both sides, new PONG-PING mode, the right side at its own time (3/4, 2/3, 1/2 … 2x), and a MONO switch – on the fader page and the DELAY page
 
 ## 0.2.3
 - New: VCM (the programs menu): every voice gets its own small, fixed character - a few cents off, a filter a little brighter or darker, a touch louder or quieter - like a real instrument built from voice cards. OFF by default, so existing sounds stay as they are
