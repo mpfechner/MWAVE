@@ -5,3 +5,5 @@ tests/demo
 *.png
 !docs/*.png
 !res/*.png
+# JetBrains IDE settings
+.idea/
