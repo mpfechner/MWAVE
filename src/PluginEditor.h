@@ -282,7 +282,9 @@ public:
     void paint(juce::Graphics &) override;
     void mouseDown(const juce::MouseEvent &) override;
     juce::StringArray names;
+    bool hitTest(int x, int y) override { return x >= (int)PAD && y >= (int)PAD && y < getHeight() - (int)PAD; }
     static constexpr float ROW = 27.0f;
+    static constexpr float PAD = 12.0f;   /* room round the list, so a lit LED's glow fades out instead of ending at an edge */
 };
 
 class PSelect : public Control

@@ -3,6 +3,7 @@
 /* The parameters: one table, built once. Each: its stable id, its name for the host, its words on the display, its
  * kind, its default (INIT PROGRAM), its choices. And the texts the display shows. */
 #include "dr.h"
+#include "swtd_delay.h"
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -35,7 +36,6 @@ static const char *const APAT[DR_NPATTERN] = { "Straight", "Accent 1", "Accent 3
 static const char *const ADIV[NAD] = { "1/4", "1/8", "1/8T", "1/16", "1/16T", "1/32" };
 static const char *const DTYPE[NDT] = { "Soft Rect", "Hard Rect", "Crusher I", "Crusher II", "Gnasher" };
 static const char *const CMODE[NCM] = { "Chorus", "Flanger", "Doubler", "Slapback" };
-static const char *const PING[] = { "Stereo", "Ping-Pong" };
 static const char *const SYNCS[DR_NSYNC] = { "Off", "1/32", "1/16T", "1/16", "1/8T", "1/16.", "1/8", "1/4T", "1/8.", "1/4",
                                              "1/2T", "1/4.", "1/2", "1 bar", "2 bars", "4 bars" };
 const float DR_SYNC_BEATS[DR_NSYNC] = { 0, 1.0f / 8, 1.0f / 6, 1.0f / 4, 1.0f / 3, 3.0f / 8, 1.0f / 2, 2.0f / 3, 3.0f / 4, 1,
@@ -221,8 +221,10 @@ static void build(void)
     UNI(P_DL_TIME, "dl_time", "DELAY TIME", "Delay Time", 50);
     CHN(P_DL_SYNC, "dl_sync", "DELAY SYNC", "Delay Sync", SYNCS, DR_NSYNC, 8);
     UNI(P_DL_FB, "dl_fb", "DELAY FEEDBACK", "Delay Fdbk", 50);
-    CH(P_DL_PING, "dl_ping", "DELAY MODE", "Delay Mode", PING, 1);
+    CHN(P_DL_PING, "dl_ping", "DELAY MODE", "Delay Mode", SWTD_DL_MODE_NAMES, SWTD_DL_NMODE, 1);
     UNI(P_DL_MIX, "dl_mix", "DELAY MIX", "Delay Mix", 0);
+    CHN(P_DL_RTIME, "dl_rtime", "DELAY RIGHT TIME", "Delay R Time", SWTD_DL_RATIO_NAMES, SWTD_DL_NRATIO, 0);
+    SW(P_DL_MONO, "dl_mono", "DELAY MONO", "Delay Mono", 0);
     UNI(P_RV_SIZE, "rv_size", "REVERB SIZE", "Reverb Size", 70);
     UNI(P_RV_PRE, "rv_pre", "REVERB PREDELAY", "Reverb Pre", 20);
     UNI(P_RV_DARK, "rv_dark", "REVERB DARKNESS", "Reverb Dark", 50);
