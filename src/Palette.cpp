@@ -171,7 +171,13 @@ void Palette::layout(float width, float height)
         float bx = head.getRight() - 70.0f, by = head.getCentreY() - 12.0f;
         back.setBounds((int)(bx - 50), (int)(by - 50), 100, 100);
     }
-    struct Col { int kind; std::function<int()> p; juce::String l; juce::StringArray names; std::function<int()> p2; juce::String l2; juce::StringArray names2; };
+    struct Col { int kind; std::function<int()> p; juce::String l; juce::StringArray names; std::function<int()> p2; juce::String l2; juce::StringArray names2;
+        /* (an LED list with long names gets the room for them, instead of cutting them short) */
+        float w() const {
+            if (kind != 1) return kind == 0 ? FW : kind == 3 ? DWC : SW;
+            int n = 0; for (auto &s : names) n = std::max(n, s.length()); for (auto &s : names2) n = std::max(n, s.length());
+            return LW + 15.0f * (float)std::max(0, n - 7);
+        } };
     auto F = [](int p, const char *l) { return Col{ 0, [p] { return p; }, l, {}, {}, {} }; };
     auto L = [](int p, const char *l, juce::StringArray n) { return Col{ 1, [p] { return p; }, l, std::move(n), {}, {} }; };
     /* two LED lists in one column, one under the other (the space under a short list was empty) */
@@ -182,7 +188,7 @@ void Palette::layout(float width, float height)
         return Col{ 2, [p] { return p; }, l, {}, p2 >= 0 ? std::function<int()>([p2] { return p2; }) : std::function<int()>(), l2 };
     };
     struct Sec { juce::String title; std::vector<Col> cols; float width() const {
-        float x = 14.0f; for (auto &c : cols) x += c.kind == 0 ? FW : c.kind == 1 ? LW : c.kind == 3 ? DWC : SW; return x; } };
+        float x = 14.0f; for (auto &c : cols) x += c.w(); return x; } };
     std::vector<Sec> secs;
     const juce::StringArray OFFON{ "off", "on" };
     for (int o = 0; o < 2; o++) {
@@ -228,7 +234,8 @@ void Palette::layout(float width, float height)
     secs.push_back({ "ARPEGGIATOR", { L(P_ARP_ON, "arp", OFFON), Sl(P_ARP_MODE, "mode", P_ARP_PATTERN, "pattern"), Sl(P_ARP_DIV, "division", P_ARP_RANGE, "range"),
                      F(P_ARP_GATE, "gate"), F(P_ARP_TEMPO, "tempo"), L2(P_ARP_SYNC, "host", OFFON, P_ARP_HOLD, "hold", OFFON) } });
     secs.push_back({ "EFFECTS", { L(P_FX_ON, "effects", OFFON), Sl(P_DST_TYPE, "distortion", P_CH_MODE, "chorus"), F(P_DST_DRIVE, "drive"), F(P_DST_MIX, "dist"),
-                     F(P_PH_RATE, "ph rate"), F(P_PH_MIX, "phaser"), F(P_CH_RATE, "ch rate"), F(P_CH_MIX, "chorus"), Sl(P_DL_SYNC, "delay sync", P_DL_PING, "delay mode"), Sl(P_DL_RTIME, "r time"), L(P_DL_MONO, "mono", OFFON),
+                     F(P_PH_RATE, "ph rate"), F(P_PH_MIX, "phaser"), F(P_CH_RATE, "ch rate"), F(P_CH_MIX, "chorus"), Sl(P_DL_SYNC, "delay sync", P_DL_RTIME, "r time"),
+                     L2(P_DL_PING, "delay mode", { "stereo", "ping-pong", "pong-ping" }, P_DL_MONO, "mono", OFFON),
                      F(P_DL_TIME, "time"), F(P_DL_FB, "fdbk"), F(P_DL_MIX, "delay"), F(P_RV_SIZE, "size"), F(P_RV_DAMP, "damp"), F(P_RV_MIX, "reverb") } });
 
     /* the sections into rows (each as wide as the window lets it), each row spread to fill its width */
@@ -256,7 +263,7 @@ void Palette::layout(float width, float height)
             bands.push_back({ { x, y, sw, rowH }, sc.title });
             float cx = x + 7.0f * stretch, cy = y + 46.0f;
             for (auto &c : sc.cols) {
-                float cw = (c.kind == 0 ? FW : c.kind == 1 ? LW : c.kind == 3 ? DWC : SW) * stretch;
+                float cw = c.w() * stretch;
                 if (c.kind == 0) {
                     auto f = std::make_unique<PFader>(shell, c.p, c.l);
                     /* two caps went missing over the years */
