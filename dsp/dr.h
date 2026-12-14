@@ -79,9 +79,12 @@ enum {
     P_RV_SIZE, P_RV_PRE, P_RV_DARK, P_RV_DAMP, P_RV_MIX,
     /* the instrument (not the patch's) */
     P_VOICES, P_TUNE, P_VOLUME, P_MPE, P_MPE_RANGE, P_RIBBON,
+    /* Appended patch parameters keep every existing parameter index stable. */
+    P_MX_O3, P_O3_SEMI, P_O3_FINE, P_O3_TABLE, P_O3_POSITION, P_O3_MODE,
     DR_NPARAM
 };
 #define P_INSTRUMENT P_VOICES
+static inline int dr_is_instrument_param(int p) { return p >= P_INSTRUMENT && p < P_MX_O3; }
 #define DR_NSLOT 8
 #define DR_ENVP 11                       /* parameters per envelope */
 

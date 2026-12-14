@@ -74,10 +74,14 @@ jobs:
       - name: build and run
         run: |
           cd tests && mkdir -p out
-          cc -O2 -Wall -o demo demo.c ../dsp/dr.c ../dsp/params.c ../dsp/presets.c ../dsp/fx.c -lm
+          cc -O2 -Wall -o demo demo.c ../dsp/dr.c ../dsp/params.c ../dsp/presets.c ../dsp/fx.c ../dsp/wavetable.c -pthread -lm
           ./demo
       - name: Modern wavetable DSP
         run: python3 tests/run_wavetable.py
+      - name: OSC3 voice integration
+        run: |
+          cc -std=c11 -O2 -Wall -Wextra -pthread tests/osc3.c dsp/fx.c dsp/params.c dsp/wavetable.c -lm -o "$RUNNER_TEMP/osc3-test"
+          "$RUNNER_TEMP/osc3-test"
       - uses: actions/upload-artifact@v4
         with:
           name: MWave-demo-sounds

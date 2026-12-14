@@ -13,7 +13,6 @@ juce::String drValueText(int i, float v)
 }
 
 /* (settings of the instrument, not of the sound: a new program keeps them) */
-static bool instrumentParam(int i) { return i >= P_INSTRUMENT; }
 
 juce::AudioProcessorValueTreeState::ParameterLayout DrProcessor::createLayout()
 {
@@ -21,9 +20,14 @@ juce::AudioProcessorValueTreeState::ParameterLayout DrProcessor::createLayout()
     std::vector<float> def((size_t)DR_NPARAM);
     dr_preset_values(1, def.data());          /* (a new instance opens with the first program after INIT) */
     for (int i = 0; i < DR_NPARAM; i++) {
+        if (i == P_MX_O3) {
+            /* VCM (not part of a sound: the instrument's own voice cards, for every sound; 0 = off) */
+            layout.add(std::make_unique<juce::AudioParameterFloat>(juce::ParameterID{ "vcm", 1 }, "VCM", juce::NormalisableRange<float>(0.0f, 100.0f, 1.0f), 0.0f,
+                                                                   juce::AudioParameterFloatAttributes().withLabel("%")));
+        }
         const dr_param_t *d = dr_param_info(i);
-        juce::ParameterID id{ d->id, 1 };
-        float dv = instrumentParam(i) ? d->def : def[(size_t)i];
+        juce::ParameterID id{ d->id, i >= P_MX_O3 ? 2 : 1 };
+        float dv = dr_is_instrument_param(i) ? d->def : def[(size_t)i];
         if (d->kind == PK_CHOICE || d->kind == PK_SWITCH) {
             juce::StringArray ch;
             for (int k = 0; k < d->count; k++) ch.add(d->choice[k]);
@@ -34,9 +38,6 @@ juce::AudioProcessorValueTreeState::ParameterLayout DrProcessor::createLayout()
                 juce::AudioParameterFloatAttributes().withStringFromValueFunction([i](float v, int) { return drValueText(i, v); })));
         }
     }
-    /* VCM (not part of a sound: the instrument's own voice cards, for every sound; 0 = off) */
-    layout.add(std::make_unique<juce::AudioParameterFloat>(juce::ParameterID{ "vcm", 1 }, "VCM", juce::NormalisableRange<float>(0.0f, 100.0f, 1.0f), 0.0f,
-                                                           juce::AudioParameterFloatAttributes().withLabel("%")));
     return layout;
 }
 
@@ -305,7 +306,7 @@ void DrProcessor::loadPatch(int index)
     std::vector<float> v;
     programValues(index, v);
     for (int i = 0; i < DR_NPARAM; i++) {
-        if (instrumentParam(i)) continue;
+        if (dr_is_instrument_param(i)) continue;
         auto *p = params[(size_t)i];
         p->setValueNotifyingHost(p->convertTo0to1(v[(size_t)i]));
     }
@@ -322,7 +323,7 @@ void DrProcessor::snapshotStored()
 bool DrProcessor::edited() const
 {
     if (stored.size() != (size_t)DR_NPARAM) return false;
-    for (int i = 0; i < P_INSTRUMENT; i++) if (std::abs(value(i) - stored[(size_t)i]) > 1e-4f) return true;
+    for (int i = 0; i < DR_NPARAM; i++) if (!dr_is_instrument_param(i)) if (std::abs(value(i) - stored[(size_t)i]) > 1e-4f) return true;
     return false;
 }
 
@@ -331,10 +332,10 @@ void DrProcessor::toggleCompare()
     if (!comparing) {
         edits.resize((size_t)DR_NPARAM);
         for (int i = 0; i < DR_NPARAM; i++) edits[(size_t)i] = value(i);
-        for (int i = 0; i < P_INSTRUMENT; i++) setValue(i, stored[(size_t)i]);
+        for (int i = 0; i < DR_NPARAM; i++) if (!dr_is_instrument_param(i)) setValue(i, stored[(size_t)i]);
         comparing = true;
     } else {
-        for (int i = 0; i < P_INSTRUMENT; i++) setValue(i, edits[(size_t)i]);
+        for (int i = 0; i < DR_NPARAM; i++) if (!dr_is_instrument_param(i)) setValue(i, edits[(size_t)i]);
         comparing = false;
     }
 }
@@ -371,18 +372,17 @@ void DrProcessor::loadUserPresets(const juce::File &folder)
         }
 }
 
-int DrProcessor::savePreset(const juce::String &name)
+int DrProcessor::savePreset(const juce::String &name, const juce::File &folder)
 {
     auto clean = name.trim().substring(0, 16);
     if (clean.isEmpty()) return -1;
     juce::XmlElement xml("MWAVEPROGRAM");
     xml.setAttribute("name", clean);
     xml.setAttribute("version", 1);
-    for (int i = 0; i < P_INSTRUMENT; i++) xml.setAttribute(dr_param_info(i)->id, (double)value(i));
-    auto folder = presetFolder();
+    for (int i = 0; i < DR_NPARAM; i++) if (!dr_is_instrument_param(i)) xml.setAttribute(dr_param_info(i)->id, (double)value(i));
     folder.createDirectory();
     if (!xml.writeTo(folder.getChildFile(juce::File::createLegalFileName(clean) + ".slova"))) return -1;
-    loadUserPresets();
+    loadUserPresets(folder);
     for (size_t i = 0; i < userPresets.size(); i++)
         if (userPresets[i].name == clean) {
             program = DR_NPRESETS + (int)i;
@@ -431,7 +431,17 @@ void DrProcessor::setStateInformation(const void *data, int size)
     uiFinish.store(juce::jlimit(0, 1, xml->getIntAttribute("uiFinish", lastLook("uiFinish", 0))));
     uiLcd.store(juce::jlimit(0, 1, xml->getIntAttribute("uiLcd", lastLook("uiLcd", 0))));
     uiTint.store(juce::jlimit(0, 1, xml->getIntAttribute("uiTint", lastLook("uiTint", 0))));
-    apvts.replaceState(juce::ValueTree::fromXml(*xml));
+    auto restored = juce::ValueTree::fromXml(*xml);
+    for (int i = P_MX_O3; i < DR_NPARAM; i++) {
+        const auto id = paramId(i);
+        if (!restored.getChildWithProperty("id", id).isValid()) {
+            juce::ValueTree paramState("PARAM");
+            paramState.setProperty("id", id, nullptr);
+            paramState.setProperty("value", dr_param_info(i)->def, nullptr);
+            restored.appendChild(paramState, nullptr);
+        }
+    }
+    apvts.replaceState(restored);
     comparing = false;
     std::vector<float> v;
     programValues(program, v);

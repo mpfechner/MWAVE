@@ -348,6 +348,9 @@ void PanelView::build()
         knob(fixed(P_MX_RING), "ring mod", x + 70, Y0 + 310, 56, false, 1);
         knob(fixed(P_MX_NOISE), "noise", x + 70, Y0 + 470, 56, false, 1);
         ledsInk(leds(fixed(P_NOISE_COLOR), { "white", "pink", "red" }, x + 120, Y0 + 418, false, 28.0f, 1), 1);
+        knob(fixed(P_MX_O3), "osc3", x + 163, Y0 + 540, 56, false, 1);
+        button("osc3 edit", x + 162, Y0 + 304, "osc3 edit", [&S] { S.openPage(PG_OSC3); },
+               isPage(PG_OSC3), 1)->ledAt = { 0, -27 };
         knob(fixed(P_MX_O2), "osc 2", x + 70, Y0 + 630, 56, false, 1);
         knob(fixed(P_MX_SUB2), "sub 2", x + 162, Y0 + 695, KS, false, 1, -4.0f);
         knob(fixed(P_FEEDBACK), "feedback", x + 110, Y0 + 815, KS, false, 1, -4.0f);

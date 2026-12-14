@@ -44,7 +44,7 @@ class Shell;
 
 /* the display's pages (what the eight soft knobs set) */
 enum Page { PG_GLOBAL, PG_MSRC, PG_MDST, PG_MAMT, PG_ARP, PG_LFO1, PG_LFO2, PG_LFO3, PG_SH, PG_DIST, PG_PHASER, PG_CHORUS,
-            PG_DELAY, PG_REVERB, NPAGE };
+            PG_DELAY, PG_REVERB, PG_OSC3, NPAGE };
 
 /* a control: the parameter it moves is asked for when it is used (a soft knob: what its page shows) */
 class Control : public juce::Component
@@ -68,6 +68,7 @@ protected:
     Shell &shell;
     float drawn = -100.0f;
     int drawnIndex = -2;
+    int gestureParam = -1;
 };
 
 /* a knob: black knurled skirt, cream cap, its white line on the skirt */

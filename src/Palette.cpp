@@ -200,7 +200,7 @@ void Palette::layout(float width, float height)
     secs.insert(secs.begin(), Sec{ "DISPLAY", { D } });
     secs.push_back({ "SYNC / ENV 1", { L(P_SYNC, "sync", { "off", "hard", "soft" }), L(P_ENV1_DEST, "env 1 to", { "osc 1", "osc 2", "both" }) } });
     secs.push_back({ "SOURCES", { F(P_MX_O1, "osc 1"), F(P_MX_SUB1, "sub 1"), F(P_MX_RING, "ring"), F(P_MX_NOISE, "noise"),
-                     L(P_NOISE_COLOR, "color", { "white", "pink", "red" }), F(P_MX_O2, "osc 2"), F(P_MX_SUB2, "sub 2"), F(P_FEEDBACK, "feedback") } });
+                     L(P_NOISE_COLOR, "color", { "white", "pink", "red" }), F(P_MX_O2, "osc 2"), F(P_MX_O3, "osc3"), F(P_MX_SUB2, "sub 2"), F(P_FEEDBACK, "feedback") } });
     for (int f = 0; f < 2; f++) {
         const int b = f ? P_F2_FREQ : P_F1_FREQ;
         std::vector<Col> c = { F(b, "freq"), F(b + 1, "reso"), F(b + 2, "env 2"), F(b + 3, "key") };

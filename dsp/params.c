@@ -237,6 +237,27 @@ static void build(void)
     SW(P_MPE, "mpe", "MPE", "MPE", 0);
     CH(P_MPE_RANGE, "mpe_range", "MPE BEND RANGE", "MPE Bend Range", MPER, 2);
     UNI(P_RIBBON, "ribbon", "RIBBON", "Ribbon", 0);
+    static const char *const tables[] = {
+        "RESO 1", "RESO 2", "RESO 3", "RESO 4", "RESO 5", "RESO 6", "RESO 7", "RESO 8",
+        "PULSE 1", "PULSE 2", "PULSE 3", "PULSE 4", "PULSE 5", "PULSE 6", "PULSE 7", "PULSE 8",
+        "SYNC 1", "SYNC 2", "SYNC 3", "SYNC 4", "SYNC 5", "SYNC 6", "SYNC 7", "SYNC 8",
+        "VOX 1", "VOX 2", "VOX 3", "VOX 4", "VOX 5", "VOX 6", "VOX 7", "VOX 8",
+        "ORGAN 1", "ORGAN 2", "ORGAN 3", "ORGAN 4", "ORGAN 5", "ORGAN 6", "ORGAN 7", "ORGAN 8",
+        "METAL 1", "METAL 2", "METAL 3", "METAL 4", "METAL 5", "METAL 6", "METAL 7", "METAL 8",
+        "FM 1", "FM 2", "FM 3", "FM 4", "FM 5", "FM 6", "FM 7", "FM 8",
+        "PD 1", "PD 2", "PD 3", "PD 4", "PD 5", "PD 6", "PD 7", "PD 8",
+        "FOLD 1", "FOLD 2", "FOLD 3", "FOLD 4", "FOLD 5", "FOLD 6", "FOLD 7", "FOLD 8",
+        "DIGITAL 1", "DIGITAL 2", "DIGITAL 3", "DIGITAL 4", "DIGITAL 5", "DIGITAL 6", "DIGITAL 7", "DIGITAL 8",
+        "STACK 1", "STACK 2", "STACK 3", "STACK 4", "STACK 5", "STACK 6", "STACK 7", "STACK 8",
+        "COMB 1", "COMB 2", "COMB 3", "COMB 4", "COMB 5", "COMB 6", "COMB 7", "COMB 8",
+    };
+    static const char *const modes[] = { "Wavetable", "Triangle", "Square", "Saw" };
+    UNI(P_MX_O3, "mx_o3", "MIX OSC 3", "Mix Osc 3", 0);
+    CH(P_O3_SEMI, "o3_semi", "OSC 3 COARSE TUNE", "Coarse", SEMIS, 24);
+    set(P_O3_FINE, "o3_fine", "OSC 3 FINE TUNE", "Fine", PK_UNI, 0.5f, 0, 0);
+    CH(P_O3_TABLE, "o3_table", "OSC 3 WAVETABLE", "Table", tables, 0);
+    UNI(P_O3_POSITION, "o3_position", "OSC 3 WAVE POSITION", "Position", 0);
+    CH(P_O3_MODE, "o3_mode", "OSC 3 WAVE MODE", "Wave Mode", modes, 0);
     built = 1;
 }
 
@@ -282,6 +303,11 @@ void dr_value_text(int p, float v, char *out, int len)
 {
     const dr_param_t *d = dr_param_info(p);
     if (!d) { snprintf(out, (size_t)len, "-"); return; }
+    if (p == P_O3_FINE || p == P_O3_POSITION) {
+        snprintf(out, (size_t)len, p == P_O3_FINE ? "%+.1f ct" : "%.2f",
+                 p == P_O3_FINE ? (v - 0.5f) * 200.0f : v * 60.0f);
+        return;
+    }
     if (d->kind == PK_CHOICE || d->kind == PK_SWITCH) {
         int i = (int)lrintf(v);
         if (i < 0) i = 0;

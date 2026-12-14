@@ -65,6 +65,57 @@ int main(int argc, char **argv)
         proc.loadPatch(DR_NPRESETS + 1);
         check(proc.patchName(proc.currentPatch()) == "MWave example" && proc.value(P_O1_SEMI) == 19,
               "native preset uses the same parameter IDs");
+        const float settings[] = {0.72f, 36, 0.75f, 95, 0.375f, 1};
+        const auto applyOsc3 = [&] {
+            for (int p = P_MX_O3; p < DR_NPARAM; p++)
+                proc.param(p)->setValueNotifyingHost(proc.param(p)->convertTo0to1(settings[p - P_MX_O3]));
+        };
+        const auto expectedOsc3 = [&](bool defaults) {
+            for (int p = P_MX_O3; p < DR_NPARAM; p++) {
+                const float expected = defaults ? dr_param_info(p)->def : settings[p - P_MX_O3];
+                if (std::abs(proc.value(p) - expected) > 1e-5f) return false;
+            }
+            return true;
+        };
+        juce::MemoryBlock oldState, osc3State, legacyState;
+        proc.getStateInformation(oldState);
+        auto legacyXml = juce::AudioProcessor::getXmlFromBinary(oldState.getData(), (int)oldState.getSize());
+        for (auto *param = legacyXml->getFirstChildElement(); param;) {
+            auto *next = param->getNextElement();
+            if (dr_param_find(param->getStringAttribute("id").toRawUTF8()) >= P_MX_O3)
+                legacyXml->removeChildElement(param, true);
+            param = next;
+        }
+        juce::AudioProcessor::copyXmlToBinary(*legacyXml, legacyState);
+        applyOsc3();
+        check(proc.edited() && expectedOsc3(false), "OSC3 host automation changes patch parameters");
+        proc.toggleCompare();
+        check(expectedOsc3(true), "COMPARE restores stored OSC3 values");
+        proc.toggleCompare();
+        check(expectedOsc3(false), "COMPARE restores edited OSC3 values");
+        proc.getStateInformation(osc3State);
+        proc.setStateInformation(legacyState.getData(), (int)legacyState.getSize());
+        check(expectedOsc3(true), "old host state resets OSC3 on an edited instance");
+        proc.setStateInformation(osc3State.getData(), (int)osc3State.getSize());
+        check(expectedOsc3(false), "host state restores all six OSC3 parameters");
+        const int saved = proc.savePreset("OSC3 round trip", folder);
+        check(saved >= DR_NPRESETS, "saved OSC3 patch through STORE");
+        proc.loadPatch(DR_NPRESETS);
+        check(expectedOsc3(true), "old preset resets all six OSC3 parameters");
+        proc.loadPatch(saved);
+        check(expectedOsc3(false), "saved patch restores all six OSC3 parameters");
+        {
+            DrEditor editor(proc);
+            auto &shell = editor.getShell();
+            shell.openPage(dr_ui::PG_OSC3);
+            check(shell.softParam(2) == -1 && shell.softParam(3) == -1,
+                  "fixed-wave mode disables table and scan controls");
+            proc.param(P_O3_MODE)->setValueNotifyingHost(0.0f);
+            check(shell.softParam(2) == P_O3_TABLE && shell.softParam(3) == P_O3_POSITION
+                  && std::abs(proc.value(P_O3_POSITION) - settings[P_O3_POSITION - P_MX_O3]) < 1e-5f,
+                  "automation re-enables controls and retains scan position");
+            overlaps(shell.panel, "OSC3 panel");
+        }
         folder.deleteRecursively();
         return fails ? 1 : 0;
     }

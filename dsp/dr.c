@@ -7,6 +7,7 @@
  * Each voice is a little its own, as on an analog instrument: its oscillators a hair off and drifting slowly, its
  * filters a touch higher or lower. */
 #include "dr.h"
+#include "wavetable.h"
 #include "fx.h"
 #include "swtd_vcm.h"
 #include <math.h>
@@ -26,6 +27,9 @@ typedef struct {
     unsigned age;
     float vel, rnd_note, det, pan_off;   /* det: cents (unison), pan_off: -1..1 (unison, spread) */
     float pitch, target;                 /* semitones (portamento) */
+    wt_osc_t osc3, osc3_from;
+    float osc3_level, osc3_position, osc3_increment, osc3_fade;
+    int osc3_table, osc3_mode;
     float ph1, ph2, phs1, phs2, dir1;    /* dir1: OSC 1's direction (soft sync turns it back) */
     float s1, s2;                        /* FILTER 1's state */
     ladder_t f2;
@@ -49,6 +53,7 @@ typedef struct { float gate[16], vel[16]; } pattern_t;
 struct dr {
     float sr, v[DR_NPARAM];
     voice_t vo[DR_MAXVOICE];
+    const wt_bank_t *wavetable;
     int nvoice;
     swtd_vcm_card_t vcm[DR_MAXVOICE];   /* VCM: each voice its own fixed character */
     float vcm_amt;
@@ -148,6 +153,7 @@ dr_t *dr_new(float sr)
     dr_t *s = (dr_t *)calloc(1, sizeof(dr_t));
     if (!s) return 0;
     for (int p = 0; p < DR_NPARAM; p++) s->v[p] = dr_param_info(p)->def;
+    s->wavetable = wt_bank_init();
     s->rnd = 0x9E3779B9u;
     s->bright = 0.5f;
     for (int c = 0; c < 17; c++) s->chslide[c] = 0.5f;
@@ -195,6 +201,7 @@ static void voice_release(dr_t *s, voice_t *v);
 void dr_param(dr_t *s, int p, float v)
 {
     if (p < 0 || p >= DR_NPARAM) return;
+    if (p >= P_MX_O3 && !isfinite(v)) v = dr_param_info(p)->def;
     s->v[p] = clampf(v, 0.0f, dr_param_max(p));
     if (p == P_VOICES) {
         int n = VOICES[ch(s, P_VOICES)];
@@ -380,6 +387,50 @@ static inline void svf_run(voice_t *v, const svf_c *c, float x, float *lp, float
 static const int LT2MD[NLT] = { MD_OFF, MD_PITCH, MD_O1_PITCH, MD_O2_PITCH, -1, MD_O1_FM, MD_F1_FREQ, MD_F2_FREQ, MD_FILTERS,
                                 MD_F1_RES, MD_F2_RES, MD_AMP, MD_PAN };
 
+/* OSC3 controls run once per chunk. An inaudible oscillator advances phase
+ * without preparing table pointers or interpolating any wavetable samples. */
+static int osc3_control(const dr_t *s, voice_t *v, float base, int n, float *level_step)
+{
+    if (!s->wavetable) return 0;
+    const float sr = s->sr;
+    const float hz = n2f(base + (float)(ch(s, P_O3_SEMI) - 24)
+                         + (u(s, P_O3_FINE) - 0.5f) * 2.0f);
+    const float goal = clampf(hz, 1.0f, sr * 0.45f) / sr;
+    const float before = v->osc3_increment > 0.0f ? v->osc3_increment : goal;
+    const float smoothing = -expm1f(-(float)n / (0.008f * sr));
+    const float increment = before + (goal - before) * smoothing;
+    v->osc3_increment = increment;
+    const float level = u(s, P_MX_O3);
+    if (level == 0.0f && v->osc3_level == 0.0f) {
+        v->osc3.phase = wrap1(v->osc3.phase + (float)n * before
+                           + (increment - before) * (float)(n - 1) * 0.5f);
+        v->osc3.periods[0] = NULL;
+        v->osc3_fade = 0.0f;
+        v->osc3_position = u(s, P_O3_POSITION) * 60.0f;
+        return 0;
+    }
+
+    const float slew = 1.0f / (0.005f * sr);
+    *level_step = clampf((level - v->osc3_level) / (float)n, -slew, slew);
+    const int table = ch(s, P_O3_TABLE), mode = ch(s, P_O3_MODE);
+    if (!v->osc3.periods[0]) {
+        v->osc3_table = table;
+        v->osc3_mode = mode;
+    } else if (v->osc3_fade <= 0.0f && (table != v->osc3_table || mode != v->osc3_mode)) {
+        v->osc3_from = v->osc3;
+        v->osc3_fade = 1.0f;
+        v->osc3_table = table;
+        v->osc3_mode = mode;
+    }
+    const float position = u(s, P_O3_POSITION) * 60.0f;
+    v->osc3_position += (position - v->osc3_position) * smoothing;
+    const wt_wave_t wave = v->osc3_mode ? (wt_wave_t)(WT_TRIANGLE + v->osc3_mode - 1) : WT_SCAN;
+    if (!wt_prepare(&v->osc3, s->wavetable, v->osc3_table, wave, v->osc3_position, increment * sr, sr))
+        return 0;
+    v->osc3.previous_increment = before;
+    return 1;
+}
+
 static void voice_render(dr_t *s, voice_t *v, float *l, float *r, int n)
 {
     const float sr = s->sr, dt1 = 1.0f / sr, cdt = (float)n / sr;
@@ -499,6 +550,16 @@ static void voice_render(dr_t *s, voice_t *v, float *l, float *r, int n)
     float g0 = v->gain, pl0 = v->pl, pr0 = v->pr;
     const float dg = (gain - g0) / (float)n, dpl = (pl1 - pl0) / (float)n, dpr = (pr1 - pr0) / (float)n;
 
+    float osc3_step = 0.0f;
+    const float old_position = v->osc3_position;
+    const int old_mode = v->osc3_mode;
+    wt_osc_t old_scan = v->osc3;
+    const int osc3_audible = osc3_control(s, v, base, n, &osc3_step);
+    const int smooth_scan = osc3_audible && old_scan.periods[0] && old_mode == 0
+                         && v->osc3_mode == 0 && v->osc3_fade == 0.0f
+                         && old_position != v->osc3_position;
+    const float osc3_fade_step = dt1 / 0.005f;
+    const float chunk_fraction = 1.0f / (float)n;
     for (int i = 0; i < n; i++) {
         /* OSC 2 first (OSC 1 hears it: sync, FM, the ring) */
         float o2 = 0;
@@ -543,7 +604,32 @@ static void voice_render(dr_t *s, voice_t *v, float *l, float *r, int n)
             } else { v->red = v->red * 0.985f + w * 0.12f; nz = v->red * 1.4f; }
         }
         const float ring = o1 * o2 * 0.8f;
-        float x = (o1 * mo1 + sub1 * ms1 * 0.8f + ring * mrg + nz * mns + o2 * mo2 + sub2 * ms2 * 0.8f) * 0.36f;
+        float x = o1 * mo1 + sub1 * ms1 * 0.8f + ring * mrg + nz * mns + o2 * mo2 + sub2 * ms2 * 0.8f;
+        if (osc3_audible) {
+            v->osc3_level = clampf(v->osc3_level + osc3_step, 0.0f, 1.0f);
+            const float ramp = (float)i * chunk_fraction;
+            const float phase = v->osc3.phase;
+            if (v->osc3_level == 0.0f) {
+                const float advance = v->osc3.previous_increment
+                                    + (v->osc3.increment - v->osc3.previous_increment) * ramp;
+                v->osc3.phase = wrap1(phase + advance);
+                v->osc3_fade = 0.0f;
+            } else {
+                const float next = wt_render(&v->osc3, ramp);
+                float wave = next;
+                if (v->osc3_fade > 0.0f) {
+                    v->osc3_from.phase = phase;
+                    wave += (wt_render(&v->osc3_from, 1.0f) - next) * v->osc3_fade;
+                    v->osc3_fade = fmaxf(0.0f, v->osc3_fade - osc3_fade_step);
+                } else if (smooth_scan) {
+                    old_scan.phase = phase;
+                    wave += (wt_render(&old_scan, 1.0f) - next)
+                          * (1.0f - (float)(i + 1) * chunk_fraction);
+                }
+                x += wave * v->osc3_level;
+            }
+        }
+        x *= 0.36f;
         if (fbg > 0) x += fast_tanh(v->fb * fbg);
         float out;
         if (bypass) out = x * 1.4f;
@@ -567,6 +653,8 @@ static void voice_render(dr_t *s, voice_t *v, float *l, float *r, int n)
         l[i] += out * a * pl0;
         r[i] += out * a * pr0;
     }
+    if (osc3_audible && fabsf(v->osc3_level - u(s, P_MX_O3)) < 1e-6f)
+        v->osc3_level = u(s, P_MX_O3);
     v->envout[2] = v->env[2].lvl * vgain3;
     v->gain = gain; v->pl = pl1; v->pr = pr1;
     if (v->env[2].stage == 0) v->on = 0;
@@ -631,6 +719,9 @@ static void voice_start(dr_t *s, voice_t *v, int vi, int chn, int note, float ve
             v->lsa[q] = frand(&v->rnd) * 2.0f - 1.0f; v->lsb[q] = frand(&v->rnd) * 2.0f - 1.0f;
         }
         if (!was) {
+            wt_reset(&v->osc3, 0.0f);
+            v->osc3_level = v->osc3_fade = v->osc3_increment = 0.0f;
+            v->osc3_position = u(s, P_O3_POSITION) * 60.0f;
             v->gain = 0;
             v->pl = v->pr = 0.7071f;
             v->s1 = v->s2 = 0; memset(&v->f2, 0, sizeof v->f2); v->fb = 0;

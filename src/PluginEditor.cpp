@@ -98,8 +98,19 @@ bool Control::hostMenu(const juce::MouseEvent &e)
     shell.showHostMenu(index());
     return true;
 }
-void Control::begin() { int i = index(); if (i >= 0) { shell.proc.param(i)->beginChangeGesture(); shell.touched(i); } }
-void Control::end() { int i = index(); if (i >= 0) shell.proc.param(i)->endChangeGesture(); }
+void Control::begin()
+{
+    gestureParam = index();
+    if (gestureParam >= 0) {
+        shell.proc.param(gestureParam)->beginChangeGesture();
+        shell.touched(gestureParam);
+    }
+}
+void Control::end()
+{
+    if (gestureParam >= 0) shell.proc.param(gestureParam)->endChangeGesture();
+    gestureParam = -1;
+}
 bool Control::changed()
 {
     float v = value();
@@ -158,7 +169,7 @@ void Knob::mouseDrag(const juce::MouseEvent &e)
     float range = e.mods.isShiftDown() ? 1400.0f : 300.0f;
     setNorm(startV + (float)(e.getDistanceFromDragStartX() - e.getDistanceFromDragStartY()) / range);
 }
-void Knob::mouseUp(const juce::MouseEvent &) { if (index() >= 0 && !menuClick) end(); menuClick = false; }
+void Knob::mouseUp(const juce::MouseEvent &) { if (!menuClick) end(); menuClick = false; }
 void Knob::mouseDoubleClick(const juce::MouseEvent &e) { if (!e.mods.isPopupMenu()) resetToDefault(); }
 void Knob::mouseWheelMove(const juce::MouseEvent &, const juce::MouseWheelDetails &w)
 {
@@ -331,6 +342,10 @@ void Lcd::paint(juce::Graphics &g)
                 D.text(2 + s * 40, y, squeeze(drValueText(p, P.value(p)), 6).toUpperCase(), 1, r == on);
             }
         }
+    } else if (sh.page == PG_OSC3) {
+        const int sound = P.value(P_O3_MODE) == 0.0f ? P_O3_TABLE : P_O3_MODE;
+        D.text(3, 14, drValueText(sound, P.value(sound)).toUpperCase(), 2);
+        D.text(3, 34, "SOFT KNOBS 1-5", 1);
     } else {
         D.text(3, 14, sh.pageTitle().toUpperCase(), 2);
         D.text(3, 34, "SOFT KNOBS 1-8", 1);
@@ -340,7 +355,13 @@ void Lcd::paint(juce::Graphics &g)
     for (int i = 0; i < 8; i++) {
         int x = i * 40, p = sh.softParam(i);
         if (i > 0) for (int y = 47; y < 82; y += 2) D.set(x - 1, y);
-        if (p < 0) { D.text(x + 14, 52, "-"); continue; }
+        if (p < 0) {
+            if (sh.page == PG_OSC3 && (i == 2 || i == 3)) {
+                D.text(x + 2, 48, sh.softName(i).toUpperCase());
+                D.text(x + 2, 59, "FIXED");
+            } else D.text(x + 14, 52, "-");
+            continue;
+        }
         D.text(x + 2, 48, sh.softName(i).substring(0, 6).toUpperCase());
         D.text(x + 2, 59, squeeze(drValueText(p, P.value(p)), 6).toUpperCase());
         float m = dr_param_max(p), f = m > 0 ? P.value(p) / m : 0.0f;
@@ -643,11 +664,18 @@ const Soft PAGES[NPAGE][8] = {
     /* CHORUS */ { { P_CH_MODE, "Mode" }, { P_CH_RATE, "Rate" }, { P_CH_DEPTH, "Depth" }, { P_CH_FB, "Fdbk" }, { P_CH_MIX, "Mix" }, { -1, "" }, { -1, "" }, { P_FX_ON, "FX" } },
     /* DELAY */ { { P_DL_TIME, "Time" }, { P_DL_SYNC, "Sync" }, { P_DL_FB, "Fdbk" }, { P_DL_PING, "Mode" }, { P_DL_MIX, "Mix" }, { P_DL_RTIME, "R Time" }, { P_DL_MONO, "Mono" }, { P_FX_ON, "FX" } },
     /* REVERB */ { { P_RV_SIZE, "Size" }, { P_RV_PRE, "PreDly" }, { P_RV_DARK, "Dark" }, { P_RV_DAMP, "Damp" }, { P_RV_MIX, "Mix" }, { -1, "" }, { -1, "" }, { P_FX_ON, "FX" } },
+    /* OSC3 */ { { P_O3_SEMI, "Coarse" }, { P_O3_FINE, "Fine" }, { P_O3_TABLE, "Table" }, { P_O3_POSITION, "Scan" },
+                 { P_O3_MODE, "Mode" }, { -1, "" }, { -1, "" }, { -1, "" } },
 };
 const char *const TITLES[NPAGE] = { "Global", "Matrix source", "Matrix destination", "Matrix amount", "Arpeggiator", "LFO 1", "LFO 2",
-                                    "LFO 3", "Sample & hold", "Analog distortion", "Phaser", "Chorus / flanger", "Delay", "Reverb" };
+                                    "LFO 3", "Sample & hold", "Analog distortion", "Phaser", "Chorus / flanger", "Delay", "Reverb", "OSC3" };
 }
-int Shell::softParam(int k) const { return k >= 0 && k < 8 ? PAGES[page][k].p : -1; }
+int Shell::softParam(int k) const
+{
+    if (k < 0 || k >= 8) return -1;
+    if (page == PG_OSC3 && (k == 2 || k == 3) && proc.value(P_O3_MODE) != 0.0f) return -1;
+    return PAGES[page][k].p;
+}
 juce::String Shell::softName(int k) const
 {
     if (k < 0 || k >= 8) return {};
