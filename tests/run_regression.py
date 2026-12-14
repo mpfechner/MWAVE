@@ -34,7 +34,7 @@ def render(dsp, output, compiler):
     sources = sorted(dsp.glob("*.c"))
     subprocess.run(
         [*compiler, *FLAGS, "-I", str(dsp), str(ROOT / "tests/regression.c"),
-         *map(str, sources), "-lm", "-o", str(executable)],
+         *map(str, sources), "-pthread", "-lm", "-o", str(executable)],
         check=True,
     )
     subprocess.run([str(executable), str(output)], check=True)

@@ -65,7 +65,7 @@ set(DR_DATA fonts/Poppins-Medium.ttf fonts/Poppins-Bold.ttf fonts/BarlowCondense
 juce_add_binary_data(DrData SOURCES ${DR_DATA})
 
 set(DR_SOURCES swtd-remote/SwtdRemote.cpp src/PluginProcessor.cpp src/PluginEditor.cpp src/PanelView.cpp src/Palette.cpp src/Art.cpp src/Material.cpp
-    dsp/dr.c dsp/params.c dsp/presets.c dsp/fx.c)
+    dsp/dr.c dsp/params.c dsp/presets.c dsp/fx.c dsp/wavetable.c)
 target_sources(MWave PRIVATE ${DR_SOURCES})
 target_include_directories(MWave PRIVATE dsp src swtd-remote)
 
@@ -76,8 +76,9 @@ target_compile_definitions(MWave PUBLIC
     JUCE_DISPLAY_SPLASH_SCREEN=0
     JUCE_REPORT_APP_USAGE=0)
 
+find_package(Threads REQUIRED)
 target_link_libraries(MWave
-    PRIVATE DrData juce::juce_audio_utils
+    PRIVATE DrData juce::juce_audio_utils Threads::Threads
     PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_lto_flags juce::juce_recommended_warning_flags)
 
 # CLAP (Bitwig, Reaper, FL Studio, Studio One ...) from the free-audio JUCE extension: the same plugin, one more format

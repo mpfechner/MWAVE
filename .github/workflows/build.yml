@@ -76,6 +76,8 @@ jobs:
           cd tests && mkdir -p out
           cc -O2 -Wall -o demo demo.c ../dsp/dr.c ../dsp/params.c ../dsp/presets.c ../dsp/fx.c -lm
           ./demo
+      - name: Modern wavetable DSP
+        run: python3 tests/run_wavetable.py
       - uses: actions/upload-artifact@v4
         with:
           name: MWave-demo-sounds
